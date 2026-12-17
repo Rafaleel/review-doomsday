@@ -28,7 +28,7 @@ function start(): (() => void) | null {
   let renderer: Renderer;
   let program: Program;
   try {
-    renderer = new Renderer({ dpr: 0.5, alpha: false, antialias: false, powerPreference: 'low-power' });
+    renderer = new Renderer({ dpr: 0.4, alpha: false, antialias: false, powerPreference: 'low-power' });
   } catch (e) {
     console.warn('[atmosphere] WebGL indisponível, usando fallback CSS', e);
     return null;
@@ -77,7 +77,7 @@ function start(): (() => void) | null {
   const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
   const resize = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight); // buffer = 0.5x (dpr)
+    renderer.setSize(window.innerWidth, window.innerHeight); // buffer = 0.4x (dpr)
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     (program.uniforms.uRes.value as Vec2).set(window.innerWidth, window.innerHeight);

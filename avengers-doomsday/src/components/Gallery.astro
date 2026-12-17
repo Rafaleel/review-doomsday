@@ -32,7 +32,7 @@ const tc = (i: number) => `0${Math.floor((i * 20 + 14) / 60)}:${pad((i * 20 + 14
                 <span class="scene__reg scene__reg--br" aria-hidden="true"></span>
                 <div class="scene__media">
                   {hidden ? (
-                    <img class="scene__img" data-src={asset(s.src)} data-alt={alt} alt="" aria-hidden="true" width="2390" height="1000" decoding="async" />
+                    <img class="scene__img" data-src={asset(s.src)} data-alt={alt} alt="Cena oculta" aria-hidden="true" width="2390" height="1000" decoding="async" />
                   ) : (
                     <img class="scene__img" src={asset(s.src)} alt={alt} width="2390" height="1000" decoding="async" loading="lazy" />
                   )}

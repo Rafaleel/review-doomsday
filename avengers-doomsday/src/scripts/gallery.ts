@@ -17,18 +17,18 @@ function setSpoilers(on: boolean, animate: boolean) {
     const bars = fig.querySelectorAll<HTMLElement>('.censor__bar, .censor__label');
     if (!img) return;
     if (on) {
-      if (fig.classList.contains('is-revealed')) return;
+      if (fig.classList.contains('is-revealed') && img.getAttribute('src')) return;
       if (!img.getAttribute('src')) img.src = img.dataset.src ?? '';
       img.alt = img.dataset.alt ?? '';
       img.removeAttribute('aria-hidden');
       if (!animate || reduced()) { fig.classList.add('is-revealed'); return; }
-      gsap.to(bars, { clipPath: 'inset(0 0 0 100%)', duration: 0.8, ease: 'power3.inOut', stagger: 0.08, onComplete: () => fig.classList.add('is-revealed') });
+      gsap.to(bars, { clipPath: 'inset(0 0 0 100%)', duration: 0.8, ease: 'power3.inOut', stagger: 0.08, onComplete: () => { if (document.documentElement.dataset.spoilers === 'on') fig.classList.add('is-revealed'); } });
     } else {
       gsap.killTweensOf(bars);
       gsap.set(bars, { clearProps: 'clipPath' });
       fig.classList.remove('is-revealed');
       img.removeAttribute('src');
-      img.alt = '';
+      img.alt = 'Cena oculta';
       img.setAttribute('aria-hidden', 'true');
     }
   });

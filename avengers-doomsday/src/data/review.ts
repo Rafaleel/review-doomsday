@@ -8,6 +8,8 @@ export type Tone = 'praise' | 'flaw' | 'neutral';
 export interface Item {
   id: string;
   label: string;
+  /** Título alternativo na versão sem spoilers, quando o título real revela algo. */
+  labelSafe?: string;
   text: Dual;
   tone: Tone;
   /** Variante do fogo verde no hover. Cada item tem uma assinatura própria. */
@@ -170,7 +172,7 @@ export const acts: Act[] = [
       },
       {
         id: 'a3-capitao',
-        label: 'O capitão',
+        label: 'O capitão', labelSafe: 'Um bom líder',
         text: {
           safe: 'Um dos mutantes é excelente: personalidade forte, age como líder. A cena dele é a mais marcante do filme.',
           spoiler:
@@ -199,7 +201,7 @@ export const acts: Act[] = [
       },
       {
         id: 'a3-peso',
-        label: 'O peso de um mundo',
+        label: 'O peso de um mundo', labelSafe: 'Uma fala marcante',
         text: {
           safe: 'Um personagem carrega o peso de ter destruído um mundo e de ter o seu próprio destruído. Uma fala dele ficou na minha cabeça.',
           spoiler:

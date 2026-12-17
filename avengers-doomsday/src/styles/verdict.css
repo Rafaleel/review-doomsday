@@ -1,10 +1,10 @@
 /* Veredito: o clímax quieto. Pouco movimento, muito peso tipográfico. */
-.verdict { position: relative; padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 5vw, 6rem) clamp(3rem, 8vh, 6rem); display: grid; gap: clamp(3rem, 8vh, 6rem); color: var(--fg); }
+.verdict { position: relative; padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 5vw, 6rem) 9rem; display: grid; gap: clamp(3rem, 8vh, 6rem); color: var(--fg); }
 .verdict__bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--hair); font: 500 .75rem/1 var(--font-mono); letter-spacing: .24em; }
-.verdict__kicker { margin: 0; color: var(--color-doom); }
+.verdict__kicker { margin: 0; color: #4fbf8f; }
 .verdict__tc { color: var(--color-brushed); font-variant-numeric: tabular-nums; }
 
-.verdict__score { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 1.5vw; line-height: .8; overflow: hidden; padding-block: 2vw; border-bottom: 1px solid var(--hair); }
+.verdict__score { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 1.5vw; line-height: .9; overflow: hidden; padding-block: 2vw 4vw; border-bottom: 1px solid var(--hair); }
 .verdict__num { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: min(34vw, 46rem); letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: block; }
 .verdict__num--ghost { position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% + .02em), calc(-50% + .02em)); color: transparent; -webkit-text-stroke: 1px rgb(232 236 233 / .22); pointer-events: none; }
 .verdict__num:not(.verdict__num--ghost) { position: relative; }
@@ -34,3 +34,5 @@
 .verdict__top { margin-top: 1rem; padding: 1rem 1.75rem; background: transparent; color: var(--fg); border: 1px solid var(--hair); font: 500 .75rem/1 var(--font-mono); letter-spacing: .24em; cursor: pointer; transition: border-color .4s var(--ease-cine), color .4s var(--ease-cine); }
 .verdict__top:hover { border-color: var(--color-doom); color: var(--color-doom-glow); }
 .verdict__top:focus-visible { outline: 1px solid var(--color-doom-glow); outline-offset: 4px; }
+
+@media (max-width: 767.98px) { .verdict__num { font-size: 62vw; } }

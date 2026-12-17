@@ -67,22 +67,24 @@ export function initHero(): void {
 
     /* --- scroll: pin + scrub (só desktop) --- */
     if (desktop && stage) {
+      // Sem pinSpacing: os atos (margin-top 80svh no CSS) sobem por cima do hero. Fase 1 (0.8 vh) = scrub;
+      // fase 2 (1.0 vh) = corte, com a borda inferior do clip acompanhando o topo dos atos.
       const scrub = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: hero, start: 'top top', end: '+=140%', pin: true, scrub: 1,
-          anticipatePin: 1, invalidateOnRefresh: true,
+          trigger: hero, start: 'top top', end: () => `+=${innerHeight * 1.8}`, pin: true, pinSpacing: false,
+          scrub: true, anticipatePin: 1, invalidateOnRefresh: true,
         },
       });
-      if (zoom) scrub.to(zoom, { scale: 1.35, duration: 1 }, 0);
-      if (lineUp) scrub.to(lineUp, { yPercent: -70, duration: 1 }, 0);
-      if (lineDown) scrub.to(lineDown, { yPercent: 70, duration: 1 }, 0);
-      if (vignette) scrub.to(vignette, { scale: 0.75, duration: 1 }, 0);
+      const D = 0.8;
+      if (zoom) scrub.to(zoom, { scale: 1.35, duration: D }, 0);
+      if (lineUp) scrub.to(lineUp, { yPercent: -70, duration: D }, 0);
+      if (lineDown) scrub.to(lineDown, { yPercent: 70, duration: D }, 0);
+      if (vignette) scrub.to(vignette, { scale: 0.75, duration: D }, 0);
       if (meta) scrub.to(meta, { opacity: 0, ease: 'power1.in', duration: 0.35 }, 0);
-      // Camadas de parallax: data-depth maior sobe mais devagar (menos deslocamento).
-      scrub.to(depthLayers, { y: (_i, el: HTMLElement) => -(1 - parseFloat(el.dataset.depth ?? '0')) * innerHeight * 0.25, duration: 1 }, 0);
-      // Corte final: o hero se fecha de baixo para cima.
-      scrub.to(stage, { clipPath: 'inset(0% 0% 100% 0%)', ease: 'power3.in', duration: 0.2 }, 0.8);
+      // Camadas de parallax: data-depth maior sobe menos.
+      scrub.to(depthLayers, { y: (_i, el: HTMLElement) => -(1 - parseFloat(el.dataset.depth ?? '0')) * innerHeight * 0.25, duration: D }, 0);
+      scrub.to(stage, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1 }, D);
     }
 
     /* --- timecode correndo (só enquanto o hero está visível) --- */

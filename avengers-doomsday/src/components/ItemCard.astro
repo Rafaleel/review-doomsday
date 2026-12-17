@@ -21,7 +21,7 @@ const num = String(index + 1).padStart(2, '0');
     <span class="sc-idx">{num}</span>
     <span class="sc-tag">{tags[item.tone]}</span>
   </header>
-  <h3 class="sc-title">{item.label}</h3>
+  <h3 class="sc-title">{item.labelSafe ? <><span data-safe>{item.labelSafe}</span><span data-spoiler>{item.label}</span></> : item.label}</h3>
   <p class="sc-text"><Dual text={item.text} /></p>
   {item.heavy && (
     <button type="button" class="sc-censor" data-spoiler-trigger aria-label="Contém spoiler. Ativar para revelar">

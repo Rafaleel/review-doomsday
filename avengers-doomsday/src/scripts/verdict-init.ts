@@ -44,7 +44,7 @@ export function initVerdict(): void {
       const doSplit = (animate: boolean) => {
         split?.revert();
         if (!head) return;
-        split = SplitText.create(head, { type: 'lines', mask: 'lines' });
+        split = SplitText.create(head, { type: 'lines', mask: 'lines', aria: 'none' });
         if (animate) gsap.from(split.lines, { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: head, start: 'top 85%', once: true } });
       };
       doSplit(true);

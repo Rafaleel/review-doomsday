@@ -3,8 +3,8 @@
 .gallery__pin { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 4vh, 3rem); padding-block: clamp(5rem, 9vh, 7rem) clamp(3rem, 6vh, 4.5rem); overflow: hidden; }
 
 .gallery__head { display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; row-gap: .6rem; padding-inline: clamp(1.25rem, 5vw, 6rem); align-items: end; }
-.gallery__kicker { grid-column: 1 / -1; margin: 0; font: 500 .75rem/1 var(--font-mono); letter-spacing: .24em; color: var(--color-doom); }
-.gallery__title { margin: 0; font-family: var(--font-display); font-stretch: 62%; font-weight: 800; font-size: clamp(3rem, 9vw, 9rem); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+.gallery__kicker { grid-column: 1 / -1; margin: 0; font: 500 .75rem/1 var(--font-mono); letter-spacing: .24em; color: #4fbf8f; }
+.gallery__title { margin: 0; font-family: var(--font-display); font-stretch: 62%; font-weight: 800; font-size: clamp(2.75rem, 6.5vw, 6.5rem); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
 .gallery__sub { grid-column: 1; margin: 0; max-width: 46ch; font: italic 400 clamp(1.1rem, 1.8vw, 1.5rem)/1.3 var(--font-serif); color: var(--color-brushed); }
 .gallery__count { grid-column: 2; grid-row: 2 / span 2; align-self: end; margin: 0; font: 500 .8rem/1 var(--font-mono); letter-spacing: .2em; color: var(--color-brushed); font-variant-numeric: tabular-nums; }
 .gallery__count span { color: var(--fg); }
@@ -47,6 +47,12 @@
 
 .gallery__progress { position: relative; height: 1px; margin-inline: clamp(1.25rem, 5vw, 6rem); background: var(--hair); }
 .gallery__playhead { position: absolute; left: 0; top: -4px; width: 1px; height: 9px; background: var(--color-doom); transform: translateX(0); }
+
+/* desktop com movimento: altura útil = viewport; frame calculado para sobrar ~72px livres na base (barra de progresso fixa) */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .gallery__pin { height: 100svh; min-height: 0; padding-block: 4.5rem 4.75rem; gap: 1.25rem; box-sizing: border-box; }
+  .gallery__item { width: min(78vw, 1100px, max(30rem, calc((100svh - 29rem) * 2.39))); }
+}
 
 /* mobile e reduced-motion: sem pin; faixa nativa com scroll-snap */
 @media (max-width: 767.98px), (prefers-reduced-motion: reduce) {

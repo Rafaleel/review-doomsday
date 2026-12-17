@@ -68,7 +68,7 @@ export function initCursor(): void {
       const flame = !field && target?.closest('[data-flame]');
       const txt = !field && target?.closest<HTMLElement>('[data-cursor]');
       const link = !field && target?.closest(INTERACTIVE);
-      const state = field ? '' : flame ? 'flame' : txt ? 'label' : link ? 'link' : '';
+      const state = field ? '' : txt ? 'label' : flame ? 'flame' : link ? 'link' : '';
       if (state) ring.dataset.state = state; else delete ring.dataset.state;
       label.textContent = state === 'label' ? (txt as HTMLElement).dataset.cursor ?? '' : '';
       // Em campos de texto o customizado some e o nativo (auto) assume.

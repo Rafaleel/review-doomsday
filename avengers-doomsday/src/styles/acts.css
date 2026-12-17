@@ -3,14 +3,14 @@
 .act { position: relative; padding-block: clamp(4rem, 10vh, 9rem); padding-inline: clamp(1.25rem, 4vw, 4rem); }
 .act__in { max-width: 100rem; margin-inline: auto; }
 .plate { margin: 0; overflow: hidden; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-.plate img { display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .act-item { min-width: 0; }
 :where(.act) :focus-visible { outline: 1px solid var(--color-doom-glow); outline-offset: 4px; }
 
 /* Marcador de roteiro */
 .act-marker { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 clamp(1.5rem, 4vh, 3rem); padding-top: .9rem; border-top: 1px solid var(--hair);
   font: 500 .72rem/1.4 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--color-brushed); }
-.act-marker__tc { opacity: .75; white-space: nowrap; }
+.act-marker__tc { opacity: .9; white-space: nowrap; }
 
 .numeral, .a1-numeral, .a2-numeral { -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 24%, transparent); color: transparent; font: 800 1em/.8 var(--font-display); font-stretch: 125%; pointer-events: none; user-select: none; }
 
@@ -57,7 +57,7 @@
 .a4-scene { position: relative; width: 100%; aspect-ratio: 2.39 / 1; overflow: hidden; }
 .a4-frame { position: absolute; inset: 0; }
 .a4-frame .plate { height: 100%; }
-.a4-cap { position: absolute; left: clamp(1.25rem, 4vw, 4rem); bottom: 1rem; margin: 0; font: 500 .7rem/1 var(--font-mono); letter-spacing: .18em; color: var(--color-brushed); z-index: 2; }
+.a4-cap { position: absolute; left: clamp(1.25rem, 4vw, 4rem); bottom: 16svh; margin: 0; font: 500 .7rem/1 var(--font-mono); letter-spacing: .18em; color: var(--color-brushed); z-index: 2; }
 .a4-list { max-width: 90rem; padding-top: clamp(3rem, 8vh, 6rem); }
 .a4-ruler { height: 14px; margin-bottom: 2rem; border-bottom: 1px solid var(--hair); background: repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px 2%); }
 .a4-row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); column-gap: clamp(1rem, 3vw, 3rem); padding-block: clamp(1.25rem, 3vh, 2rem); border-bottom: 1px solid var(--hair); }
@@ -83,7 +83,7 @@
 /* ---------- Transições ---------- */
 .act-cut { position: relative; z-index: 2; height: 16vh; overflow: hidden; pointer-events: none; }
 .act-cut--flash { height: 8vh; }
-.act-cut__panel { position: absolute; inset: 0; opacity: 0; background: var(--color-steel); }
+.act-cut__panel { position: absolute; inset: 0; opacity: 0; background: color-mix(in srgb, var(--fg) 7%, transparent); border-block: 1px solid var(--hair); }
 .act-cut__flash { position: absolute; left: 0; right: 0; top: 50%; height: 2px; opacity: 0; background: var(--color-doom); box-shadow: 0 0 36px 6px color-mix(in srgb, var(--color-doom) 55%, transparent); }
 
 /* ---------- Mobile: pilha simples ---------- */
@@ -93,7 +93,8 @@
   .a1-numeral { font-size: 60vw; top: 30%; }
   .a1-lead, .a3-lead { margin-top: 1.25rem; text-indent: 0; }
   .a1-plate, .a5-plate { margin-top: 2rem; aspect-ratio: 16 / 10; }
-  .a1-row { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .a1-row { grid-template-columns: minmax(0, 1fr); row-gap: .5rem; }
+  .a1-idx { font-size: 2.6rem; }
   .a2-side { position: static; }
   .a2-numeral { font-size: 55vw; }
   .a2-main { padding-top: 2rem; }

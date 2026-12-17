@@ -34,6 +34,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
+html { overflow-x: clip; }
 body { margin: 0; min-height: 100svh; background: transparent; overflow-x: clip; }
 ::selection { background: var(--color-doom-glow); color: #02130b; }
 

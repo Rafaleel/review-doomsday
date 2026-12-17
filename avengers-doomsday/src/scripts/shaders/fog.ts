@@ -73,7 +73,7 @@ void main() {
   vec2 q = p * 1.3 + vec2(0.0, uScroll * 0.9);
   vec2 w = vec2(fbm(q + vec2(t, 0.0)), fbm(q + vec2(5.2, 1.3) - vec2(0.0, t)));
   float f = fbm(q + 1.6 * (w - 0.5) + vec2(t * 0.5));
-  float fog = smoothstep(0.25, 0.85, f);
+  float fog = smoothstep(0.22, 0.78, f);
 
   // Feixes de luz falsos: ruído angular a partir de uma fonte fora da tela (superior esquerda).
   vec2 L = vec2(-0.75 * aspect, 0.7) + uMouse * 0.03 + vec2(sin(uTime * 0.07), cos(uTime * 0.05)) * 0.03;
@@ -85,11 +85,11 @@ void main() {
   rays *= 0.4 + 0.6 * fog;
 
   vec3 col = uBg;
-  col += uGlow * (fog * 0.11 + rays * 0.16);
-  col += vec3(0.55, 0.62, 0.6) * rays * 0.018;
+  col += uGlow * (fog * 0.17 + rays * 0.24);
+  col += vec3(0.55, 0.62, 0.6) * rays * 0.025;
 
   // Duas camadas de poeira (profundidades diferentes).
-  float ds = dust(p, 18.0, 0.012) * 0.07 + dust(p + 4.7, 34.0, 0.02) * 0.045;
+  float ds = dust(p, 18.0, 0.012) * 0.10 + dust(p + 4.7, 34.0, 0.02) * 0.06;
   col += mix(vec3(0.7, 0.78, 0.75), uGlow, 0.4) * ds;
 
   // Dithering de 1/255 contra banding nos escuros.

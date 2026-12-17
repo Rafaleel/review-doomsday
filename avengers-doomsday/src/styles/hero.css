@@ -89,12 +89,16 @@
   .hero__tagline { bottom: 16svh; }
 }
 @media (max-width: 767px) {
+  /* O switch de spoilers fica fixo no topo central: o roteiro desce abaixo dele. */
+  .hero__corner--tl { top: 3.6rem; }
+  .hero__corner--tl span:first-child { display: none; }
   .hero__corner--tr { display: none; }
   .hero__corner--bl span:last-child { display: none; }
   .hero__tagline { bottom: 14svh; }
 }
 
-/* Depois do corte o hero (já recortado) ainda rola uma tela; puxamos os atos para cima para o ACT 01 entrar logo em seguida. */
-@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
-  [data-acts] { margin-top: -30svh; }
+/* Costura hero -> ACT 01: o hero fica pinado sem espaçador e os atos sobem por cima (z-index 1 em acts.css).
+   O espaçador de 80svh = trecho de scrub antes do corte; o corte dura 100svh e acompanha a borda superior dos atos. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  [data-acts] { margin-top: 80svh; }
 }
