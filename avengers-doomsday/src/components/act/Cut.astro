@@ -1,0 +1,10 @@
+---
+// Faixa de transição entre atos: imagem oficial revelada por "wipe" diagonal (clip-path) ou "flash" de corte seco.
+import { asset } from '../../lib/url';
+interface Props { kind: 'wipe' | 'flash'; src: string; pos?: string }
+const { kind, src, pos = '50% 50%' } = Astro.props;
+---
+<div class={`act-cut act-cut--${kind}`} data-cut={kind} aria-hidden="true">
+  <span class="act-cut__panel"><img class="act-cut__img" src={asset(src)} alt="" style={`object-position:${pos}`} loading="lazy" decoding="async" /></span>
+  <span class="act-cut__flash"></span>
+</div>

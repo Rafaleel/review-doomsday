@@ -1,4 +1,64 @@
 ---
+import '../styles/hero.css';
 import { meta } from '../data/review';
+import { asset } from '../lib/url';
+import Dual from './Dual.astro';
+
+const [first, second] = meta.title.split(':').map((s) => s.trim());
 ---
-<section data-section="hero" data-bg="#06090a" data-glow="#0f5a3c" class="min-h-svh"><h1>{meta.title}</h1></section>
+<section data-section="hero" data-bg="#06090a" data-glow="#0f5a3c" class="hero" data-hero>
+  <div class="hero__stage" data-hero-stage>
+    <div class="hero__grid" data-depth="0.12" aria-hidden="true"></div>
+
+    <div class="hero__frame" data-depth="0.2" data-hero-frame>
+      <div class="hero__zoom" data-hero-zoom>
+        <div class="hero__clip" data-hero-clip>
+          <img
+            class="hero__img"
+            data-hero-img
+            src={asset('/images/hero/hero-vitral.jpg')}
+            alt="Arte promocional: o logotipo dos Vingadores em vitral, com luz verde atrás."
+            decoding="async"
+            fetchpriority="high"
+          />
+          <div class="hero__tint" aria-hidden="true"></div>
+          <i class="hero__scan" data-hero-scan aria-hidden="true"></i>
+        </div>
+        <i class="hero__mark hero__mark--tl" aria-hidden="true"></i>
+        <i class="hero__mark hero__mark--tr" aria-hidden="true"></i>
+        <i class="hero__mark hero__mark--bl" aria-hidden="true"></i>
+        <i class="hero__mark hero__mark--br" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <div class="hero__vignette" data-hero-vignette aria-hidden="true"></div>
+
+    <h1 class="hero__title">
+      <span class="hero__line" data-hero-line="up"><span class="hero__word hero__word--pre" data-split-chars>{first}</span></span>
+      <span class="sr-only">: </span>
+      <span class="hero__line" data-hero-line="down"><span class="hero__word hero__word--main" data-split-chars>{second}</span></span>
+    </h1>
+
+    <div class="hero__bar hero__bar--top" data-hero-bar="top" aria-hidden="true"></div>
+    <div class="hero__bar hero__bar--bottom" data-hero-bar="bottom" aria-hidden="true"></div>
+
+    <div class="hero__meta" data-hero-meta>
+      <div class="hero__corner hero__corner--tl" data-hero-item>
+        <span>REVIEW</span>
+        <span data-act-code>ACT 00 // ABERTURA</span>
+      </div>
+      <div class="hero__corner hero__corner--tr" data-hero-item aria-hidden="true">
+        <span class="hero__tc" data-hero-tc>00:00:00:00</span>
+      </div>
+      <div class="hero__corner hero__corner--bl" data-hero-item>
+        <span>{meta.release}</span>
+        <span>NOTA {String(meta.score).replace('.', ',')} / {meta.scale}</span>
+      </div>
+      <p class="hero__tagline" data-hero-item><Dual text={meta.tagline} /></p>
+      <div class="hero__corner hero__corner--br hero__scroll" data-hero-item>
+        <span>Role para continuar</span>
+        <i class="hero__scroll-line" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</section>

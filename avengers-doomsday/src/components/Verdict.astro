@@ -1,4 +1,50 @@
 ---
-// STUB
+import '../styles/verdict.css';
+import { verdict, meta } from '../data/review';
+import Dual from './Dual.astro';
+
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
+const score = fmt(meta.score);
 ---
-<section data-section="verdict" data-bg="#090d0c" data-glow="#1f7a54"></section>
+<section id="verdict" class="verdict" data-section="verdict" data-bg="#090d0c" data-glow="#1f7a54" aria-labelledby="verdict-title">
+  <header class="verdict__bar">
+    <p class="verdict__kicker" data-act-code>{verdict.code} // VEREDITO</p>
+    <span class="verdict__tc" aria-hidden="true">02:25:00:00</span>
+  </header>
+
+  <div class="verdict__score" role="img" aria-label={`Nota ${score} de ${meta.scale}`} data-verdict-score>
+    <span class="verdict__num verdict__num--ghost" aria-hidden="true">{score}</span>
+    <span class="verdict__num" aria-hidden="true" data-verdict-num data-final={score}>{score}</span>
+    <span class="verdict__of" aria-hidden="true">/ {meta.scale}</span>
+  </div>
+
+  <div class="verdict__body">
+    <h2 id="verdict-title" class="verdict__headline" data-verdict-lines><Dual text={verdict.headline} /></h2>
+    <p class="verdict__summary"><Dual text={verdict.summary} /></p>
+  </div>
+
+  <div class="verdict__reco">
+    <p class="verdict__label">RECOMENDAÇÃO</p>
+    <blockquote class="verdict__quote" data-verdict-quote>
+      <p>{verdict.recommendation}</p>
+    </blockquote>
+  </div>
+
+  <dl class="verdict__facts">
+    <div><dt>ESTREIA</dt><dd>{meta.release}</dd></div>
+    <div><dt>NOTA</dt><dd>{score} / {meta.scale}</dd></div>
+    <div><dt>PÚBLICO</dt><dd>Quem tem bagagem de HQ/MCU</dd></div>
+    <div><dt>VERSÃO</dt><dd><Dual text={{ safe: 'sem spoilers', spoiler: 'com spoilers' }} /></dd></div>
+  </dl>
+
+  <footer class="verdict__credits">
+    <ul>
+      <li><span>Review</span>{meta.author}</li>
+      <li><span>Filme</span>{meta.title}</li>
+      <li><span>Imagens</span>Marvel Studios / Disney</li>
+      <li><span>Feito com</span>Astro, GSAP, Lenis e OGL</li>
+    </ul>
+    <p class="verdict__rights">{verdict.credit}</p>
+    <button type="button" class="verdict__top" data-magnetic data-cursor="TOPO" data-verdict-top>VOLTAR AO INÍCIO</button>
+  </footer>
+</section>

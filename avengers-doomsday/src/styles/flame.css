@@ -1,0 +1,40 @@
+/* Complemento CSS do fogo: funciona sem canvas e em reduced-motion. flame.ts marca o alvo com [data-flame-on]
+   e atualiza --fx/--fy (px relativos ao elemento). Só opacity/transform. */
+.sc-glow {
+  inset: auto; top: 0; left: 0; width: 460px; height: 460px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(70 255 160 / 0.2), rgb(31 122 84 / 0.1) 55%, transparent);
+  transform: translate(calc(var(--fx, 0px) - 50%), calc(var(--fy, 0px) - 50%)) scale(var(--gs, 1));
+  transition: opacity 0.5s var(--ease-cine);
+}
+.sc-edge { inset: 0; border: 1px solid rgb(31 122 84); opacity: 0; transition: opacity 0.45s var(--ease-cine); }
+.sc-rule { top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--color-doom-glow), transparent); transform: scaleX(0); opacity: 0; transition: transform 0.7s var(--ease-cine), opacity 0.4s; }
+.sc-title { transition: transform 0.5s var(--ease-cine); }
+
+/* Tom controla a intensidade: praise mais vivo e amplo, flaw mais escuro e com pulso lento. */
+.sc[data-tone="praise"] { --gs: 1.2; --gi: 1; }
+.sc[data-tone="neutral"] { --gs: 1; --gi: 0.8; }
+.sc[data-tone="flaw"] { --gs: 0.9; --gi: 0.5; }
+
+.sc[data-flame-on] .sc-glow { opacity: var(--gi, 0.8); }
+.sc[data-flame-on] .sc-edge { opacity: 1; }
+.sc[data-flame-on] .sc-rule { transform: scaleX(1); opacity: 1; }
+.sc[data-flame-on] .sc-title { transform: translateX(6px); }
+.sc[data-flame-on] .sc-idx { color: var(--color-doom-glow); }
+.sc[data-flame-on] .sc-c { border-color: rgb(70 255 160 / 0.75); }
+.sc[data-tone="flaw"][data-flame-on] .sc-glow { animation: flame-pulse 2.8s ease-in-out infinite; }
+@keyframes flame-pulse { 50% { opacity: calc(var(--gi, 0.5) * 0.45); } }
+
+/* Halo: anel incandescente girando na borda (máscara de 1px + cone rotativo). */
+.sc-ring { inset: 0; padding: 1px; opacity: 0; transition: opacity 0.4s; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.sc-ring > i { position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; margin: 0; transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(from 0deg, transparent 0 62%, #1f7a54 80%, #46ffa0 94%, #d8ffe9 100%); }
+.sc[data-flame="halo"][data-flame-on] .sc-ring { opacity: 1; }
+.sc[data-flame="halo"][data-flame-on] .sc-ring > i { animation: flame-spin 2.6s linear infinite; }
+@keyframes flame-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc[data-flame-on] .sc-title { transform: none; }
+  .sc[data-flame-on] .sc-glow, .sc[data-flame-on] .sc-ring > i { animation: none !important; }
+}

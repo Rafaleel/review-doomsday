@@ -1,0 +1,9 @@
+---
+// Marcador de roteiro: "ACT 01 // PREMISSA E ROTEIRO" + timecode, com hairline superior.
+interface Props { code: string; kicker: string; timecode: string }
+const { code, kicker, timecode } = Astro.props;
+---
+<p class="act-marker">
+  <span data-act-code>{code} // {kicker}</span>
+  <span class="act-marker__tc">TC {timecode}</span>
+</p>

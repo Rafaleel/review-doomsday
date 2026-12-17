@@ -1,4 +1,68 @@
 ---
-// STUB
+import '../styles/gallery.css';
+import { scenes } from '../data/review';
+import { asset } from '../lib/url';
+import Dual from './Dual.astro';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(scenes.length);
+// Timecodes decorativos, espaçados ao longo da duração do filme.
+const tc = (i: number) => `0${Math.floor((i * 20 + 14) / 60)}:${pad((i * 20 + 14) % 60)}:${pad((i * 13 + 8) % 60)}:${pad((i * 7 + 2) % 24)}`;
 ---
-<section data-section="gallery" data-bg="#050707" data-glow="#1f7a54"></section>
+<section id="gallery" class="gallery" data-section="gallery" data-bg="#050707" data-glow="#1f7a54" aria-labelledby="gallery-title">
+  <div class="gallery__pin" data-gallery-pin>
+    <header class="gallery__head">
+      <p class="gallery__kicker" data-act-code>GALERIA // CENAS</p>
+      <h2 id="gallery-title" class="gallery__title" data-split-lines>Quadro a quadro</h2>
+      <p class="gallery__sub">Sete frames oficiais, um só tratamento de cor. Alguns só aparecem com os spoilers ligados.</p>
+      <p class="gallery__count" aria-hidden="true"><span data-gallery-current>01</span> / {total}</p>
+    </header>
+
+    <ul class="gallery__track" data-gallery-track>
+      {scenes.map((s, i) => {
+        const hidden = s.spoilerOnly;
+        const alt = `Cena "${s.title}": ${s.caption.spoiler}`;
+        const pos = s.pos ?? "50% 50%";
+        return (
+          <li class="gallery__item">
+            <figure class="scene" data-scene data-flame={s.flame} data-cursor="VER" data-censored={hidden ? 'true' : undefined}>
+              <div class="scene__frame" data-scene-frame>
+                <span class="scene__reg scene__reg--tl" aria-hidden="true"></span>
+                <span class="scene__reg scene__reg--tr" aria-hidden="true"></span>
+                <span class="scene__reg scene__reg--bl" aria-hidden="true"></span>
+                <span class="scene__reg scene__reg--br" aria-hidden="true"></span>
+                <div class="scene__media">
+                  {hidden ? (
+                    <img class="scene__img" data-src={asset(s.src)} data-alt={alt} alt="Cena oculta" aria-hidden="true" style={`object-position:${pos}`} width="1560" height="876" decoding="async" />
+                  ) : (
+                    <img class="scene__img" src={asset(s.src)} alt={alt} style={`object-position:${pos}`} width="1560" height="876" decoding="async" loading="lazy" />
+                  )}
+                </div>
+                {hidden && (
+                  <button type="button" class="censor" data-censor data-spoiler-trigger aria-label="Cena oculta. Ative os spoilers para ver">
+                    <span class="censor__bar censor__bar--1"></span>
+                    <span class="censor__bar censor__bar--2"></span>
+                    <span class="censor__bar censor__bar--3"></span>
+                    <span class="censor__label">CENA OCULTA // ATIVE OS SPOILERS</span>
+                  </button>
+                )}
+              </div>
+              <figcaption class="scene__cap">
+                <span class="scene__num">{pad(i + 1)}</span>
+                <div class="scene__txt">
+                  <h3 class="scene__title">
+                    {hidden ? <><span data-safe>Cena {pad(i + 1)}</span><span data-spoiler>{s.title}</span></> : s.title}
+                  </h3>
+                  <p class="scene__text"><Dual text={s.caption} /></p>
+                </div>
+                <span class="scene__tc">{tc(i)}</span>
+              </figcaption>
+            </figure>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="gallery__progress" aria-hidden="true"><span class="gallery__playhead" data-gallery-playhead></span></div>
+  </div>
+</section>

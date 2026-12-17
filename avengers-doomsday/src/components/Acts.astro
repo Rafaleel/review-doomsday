@@ -1,11 +1,128 @@
 ---
+import '../styles/acts.css';
 import { acts } from '../data/review';
 import ItemCard from './ItemCard.astro';
 import Dual from './Dual.astro';
+import ActMarker from './act/ActMarker.astro';
+import Plate from './act/Plate.astro';
+import Cut from './act/Cut.astro';
+import Balance from './act/Balance.astro';
+
+const [a1, a2, a3, a4] = acts;
+const num = (n: number) => String(n).padStart(2, '0');
+
+// Timecode fictício a 24 fps: soma frames ao timecode do ato.
+const FPS = 24;
+const tcAdd = (tc: string, add: number) => {
+  const [h, m, s, f] = tc.split(':').map(Number);
+  let t = ((h * 60 + m) * 60 + s) * FPS + f + add;
+  const ff = t % FPS; t = Math.floor(t / FPS);
+  const ss = t % 60; t = Math.floor(t / 60);
+  return [Math.floor(t / 60), t % 60, ss, ff].map((n) => String(n).padStart(2, '0')).join(':');
+};
+
+// Posições da grade deslocada do ato 3 (colunas e deslocamento vertical por card).
+const a3Pos = [
+  { col: '1 / 7', mt: '0rem' }, { col: '8 / 13', mt: '9rem' },
+  { col: '3 / 9', mt: '-2rem' }, { col: '9 / 13', mt: '6rem' },
+  { col: '1 / 6', mt: '1rem' }, { col: '6 / 12', mt: '11rem' },
+];
+// Trilhas da edit list do ato 4: início e largura (%) do "clipe".
+const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
 ---
-{acts.map((a) => (
-  <section data-section={a.id} data-bg={a.bg} data-glow={a.glow}>
-    <h2>{a.code} — {a.title}</h2><p><Dual text={a.lead} /></p>
-    {a.items.map((it, i) => <ItemCard item={it} index={i} />)}
+<div class="acts" data-acts>
+  <!-- ACT 01: cena pinada + coluna editorial -->
+  <section id={a1.id} data-section={a1.id} data-bg={a1.bg} data-glow={a1.glow} class="act act--1" aria-labelledby="act-1-title">
+    <div class="a1-stage" data-a1-stage>
+      <span class="a1-numeral" aria-hidden="true" data-a1-numeral>01</span>
+      <div class="a1-marker"><ActMarker code={a1.code} kicker={a1.kicker} timecode={a1.timecode} /></div>
+      <h2 id="act-1-title" class="a1-title" data-split-lines>{a1.title}</h2>
+      <p class="a1-lead" data-lead><Dual text={a1.lead} /></p>
+      <div class="a1-plate" data-a1-plate><Plate n={1} /></div>
+    </div>
+    <div class="act__in a1-list">
+      {a1.items.map((it, i) => (
+        <div class="a1-row">
+          <span class="a1-rule" aria-hidden="true"></span>
+          <span class="a1-idx" aria-hidden="true">{num(i + 1)}</span>
+          <div class="act-item"><ItemCard item={it} index={i} /></div>
+        </div>
+      ))}
+    </div>
   </section>
-))}
+
+  <Cut kind="wipe" src="/images/hero/hero-doom.jpg" pos="66% 50%" />
+
+  <!-- ACT 02: assimétrico, título sticky -->
+  <section id={a2.id} data-section={a2.id} data-bg={a2.bg} data-glow={a2.glow} class="act act--2" aria-labelledby="act-2-title">
+    <div class="act__in">
+      <ActMarker code={a2.code} kicker={a2.kicker} timecode={a2.timecode} />
+      <div class="a2-grid">
+        <div class="a2-side">
+          <span class="a2-numeral" aria-hidden="true" data-depth="0.35">02</span>
+          <h2 id="act-2-title" class="a2-title" data-depth="0.12">{a2.title}</h2>
+          <p class="a2-lead"><Dual text={a2.lead} /></p>
+        </div>
+        <div class="a2-main">
+          <div class="a2-plate" data-depth="0.2" data-a2-plate><Plate n={2} skew /></div>
+          {a2.items.map((it, i) => (
+            <div class="act-item a2-item"><ItemCard item={it} index={i} /></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Cut kind="flash" src="/images/scenes/cena-03.webp" pos="50% 30%" />
+
+  <!-- ACT 03: grade deslocada -->
+  <section id={a3.id} data-section={a3.id} data-bg={a3.bg} data-glow={a3.glow} class="act act--3" aria-labelledby="act-3-title">
+    <div class="act__in">
+      <ActMarker code={a3.code} kicker={a3.kicker} timecode={a3.timecode} />
+      <div class="a3-head">
+        <h2 id="act-3-title" class="a3-title" data-split-lines>{a3.title}</h2>
+        <p class="a3-lead"><Dual text={a3.lead} /></p>
+      </div>
+      <div class="a3-grid">
+        {a3.items.map((it, i) => (
+          <div class="a3-cell" style={`--col:${a3Pos[i % a3Pos.length].col};--mt:${a3Pos[i % a3Pos.length].mt}`}>
+            <span class="a3-n" aria-hidden="true">N° {num(i + 1)}</span>
+            <div class="act-item a3-item"><ItemCard item={it} index={i} /></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Cut kind="wipe" src="/images/acts/vitral-doom.jpg" pos="50% 30%" />
+
+  <!-- ACT 04: edit list + letterbox -->
+  <section id={a4.id} data-section={a4.id} data-bg={a4.bg} data-glow={a4.glow} class="act act--4" aria-labelledby="act-4-title">
+    <div class="act__in">
+      <ActMarker code={a4.code} kicker={a4.kicker} timecode={a4.timecode} />
+      <h2 id="act-4-title" class="a4-title" data-split-lines>{a4.title}</h2>
+      <p class="a4-lead"><Dual text={a4.lead} /></p>
+    </div>
+    <div class="a4-scene" data-a4-scene>
+      <div class="a4-frame" data-a4-frame><Plate n={4} /></div>
+      <p class="a4-cap" aria-hidden="true">2.39:1 // TC {tcAdd(a4.timecode, 0)}</p>
+    </div>
+    <div class="act__in a4-list">
+      <div class="a4-ruler" aria-hidden="true"></div>
+      {a4.items.map((it, i) => (
+        <div class="a4-row">
+          <div class="a4-meta" aria-hidden="true">
+            <span class="a4-tc">TC {tcAdd(a4.timecode, 1769 * (i + 1) + i * 7)}</span>
+            <span class="a4-track"><i style={`--s:${a4Clip[i % a4Clip.length][0]}%;--w:${a4Clip[i % a4Clip.length][1]}%`}></i></span>
+            <span class="a4-ch">V{(i % 2) + 1} / A{(i % 3) + 1}</span>
+          </div>
+          <div class="act-item"><ItemCard item={it} index={i} /></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Cut kind="flash" src="/images/hero/hero-vitral.jpg" pos="50% 50%" />
+
+  <Balance />
+</div>

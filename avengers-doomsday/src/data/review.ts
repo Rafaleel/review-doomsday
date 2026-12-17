@@ -8,6 +8,8 @@ export type Tone = 'praise' | 'flaw' | 'neutral';
 export interface Item {
   id: string;
   label: string;
+  /** Título alternativo na versão sem spoilers, quando o título real revela algo. */
+  labelSafe?: string;
   text: Dual;
   tone: Tone;
   /** Variante do fogo verde no hover. Cada item tem uma assinatura própria. */
@@ -32,9 +34,9 @@ export const meta = {
   title: 'Avengers: Doomsday',
   titlePt: 'Vingadores: Doomsday',
   release: '18.12.2026',
-  score: 8.5,
+  score: 8,
   scale: 10,
-  author: 'AUTOR PENDENTE', // TODO: assinatura do autor
+  author: 'Rafaleel',
   tagline: { safe: 'Um filme bom que pedia mais tempo.', spoiler: 'Um filme bom que pedia mais tempo.' } as Dual, // [proposta]
 };
 
@@ -170,7 +172,7 @@ export const acts: Act[] = [
       },
       {
         id: 'a3-capitao',
-        label: 'O capitão',
+        label: 'O capitão', labelSafe: 'Um bom líder',
         text: {
           safe: 'Um dos mutantes é excelente: personalidade forte, age como líder. A cena dele é a mais marcante do filme.',
           spoiler:
@@ -199,7 +201,7 @@ export const acts: Act[] = [
       },
       {
         id: 'a3-peso',
-        label: 'O peso de um mundo',
+        label: 'O peso de um mundo', labelSafe: 'Uma fala marcante',
         text: {
           safe: 'Um personagem carrega o peso de ter destruído um mundo e de ter o seu próprio destruído. Uma fala dele ficou na minha cabeça.',
           spoiler:
@@ -334,18 +336,19 @@ export interface Scene {
   caption: Dual;
   /** Na versão sem spoiler a cena aparece censurada (revela personagem/momento). */
   spoilerOnly: boolean;
-  src: string; // caminho em /images/scenes/
+  src: string; // caminho em /images/
+  pos?: string; // object-position do enquadramento
   flame: Flame;
 }
 
 export const scenes: Scene[] = [
-  { id: 'sc-incursao', title: 'A incursão', caption: { safe: 'O início de tudo: planetas à beira da colisão.', spoiler: 'Homem-Aranha, Wolverine e Deadpool no meio da incursão.' }, spoilerOnly: false, src: '/images/scenes/sc-incursao.svg', flame: 'surge' },
-  { id: 'sc-doom', title: 'Doom', caption: { safe: 'O Doutor Destino, o centro do filme.', spoiler: 'O Doutor Destino, que fingiu ser amigo para trair.' }, spoilerOnly: false, src: '/images/scenes/sc-doom.svg', flame: 'torch' },
-  { id: 'sc-capitao', title: 'O capitão', caption: { safe: 'Cena oculta.', spoiler: 'O Ciclope tira os óculos e aniquila os robôs.' }, spoilerOnly: true, src: '/images/scenes/sc-capitao.svg', flame: 'vortex' },
-  { id: 'sc-peso', title: 'O peso', caption: { safe: 'Cena oculta.', spoiler: 'Magneto e o peso de dois mundos destruídos.' }, spoilerOnly: true, src: '/images/scenes/sc-peso.svg', flame: 'halo' },
-  { id: 'sc-coreografia', title: 'Coreografia', caption: { safe: 'Cena oculta.', spoiler: 'Shang-Chi contra Gambit.' }, spoilerOnly: true, src: '/images/scenes/sc-coreografia.svg', flame: 'ember' },
-  { id: 'sc-trovao', title: 'O trovão', caption: { safe: 'Cena oculta.', spoiler: 'Thor contra o Doutor Destino, a luta final.' }, spoilerOnly: true, src: '/images/scenes/sc-trovao.svg', flame: 'surge' },
-  { id: 'sc-despedida', title: 'A despedida', caption: { safe: 'Cena oculta.', spoiler: 'A despedida do Homem-Formiga e da filha.' }, spoilerOnly: true, src: '/images/scenes/sc-despedida.svg', flame: 'wisp' },
+  { id: 'cena-01', title: 'A incursão', caption: { safe: 'Os heróis reunidos diante da ameaça das incursões.', spoiler: 'Os heróis reunidos diante da ameaça das incursões.' }, spoilerOnly: false, src: '/images/scenes/cena-01.webp', pos: '50% 50%', flame: 'surge' },
+  { id: 'cena-02', title: 'Doom', caption: { safe: 'O Doutor Destino, o centro do filme.', spoiler: 'O Doutor Destino, que fingiu ser amigo para trair.' }, spoilerOnly: false, src: '/images/scenes/cena-02.webp', pos: '50% 28%', flame: 'torch' },
+  { id: 'cena-03', title: 'Thor', caption: { safe: 'Thor sob a tempestade: para o autor, o melhor herói do filme.', spoiler: 'Thor sob a tempestade: para o autor, o melhor herói do filme.' }, spoilerOnly: false, src: '/images/scenes/cena-03.webp', pos: '55% 40%', flame: 'vortex' },
+  { id: 'cena-04', title: 'O grupo', caption: { safe: 'Cena oculta.', spoiler: 'Reed Richards, Shang-Chi, Yelena e Sam Wilson reunidos.' }, spoilerOnly: true, src: '/images/scenes/cena-04.webp', pos: '50% 50%', flame: 'halo' },
+  { id: 'cena-05', title: 'Um rosto conhecido', caption: { safe: 'Cena oculta.', spoiler: 'Thor, de martelo na mão, diante de Steve Rogers.' }, spoilerOnly: true, src: '/images/scenes/cena-05.webp', pos: '50% 50%', flame: 'ember' },
+  { id: 'cena-06', title: 'A entrada', caption: { safe: 'Doom de costas, diante da tapeçaria e das duas tochas.', spoiler: 'Doom de costas, diante da tapeçaria e das duas tochas.' }, spoilerOnly: false, src: '/images/hero/hero-doom.jpg', pos: '66% 50%', flame: 'surge' },
+  { id: 'cena-07', title: 'O vitral', caption: { safe: 'Arte oficial do Doutor Destino em vitral.', spoiler: 'Arte oficial do Doutor Destino em vitral.' }, spoilerOnly: false, src: '/images/acts/vitral-doom.jpg', pos: '50% 30%', flame: 'wisp' },
 ];
 
 export const verdict = {

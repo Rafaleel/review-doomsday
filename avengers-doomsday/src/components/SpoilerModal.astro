@@ -1,4 +1,36 @@
 ---
-// STUB
+// Aviso de spoilers: <dialog> nativo (showModal, foco preso e ESC pelo navegador). Animação em spoilers.ts.
+import '../styles/spoiler.css';
 ---
-<dialog data-spoiler-modal></dialog>
+<dialog class="sm" data-spoiler-modal aria-labelledby="sm-title" aria-describedby="sm-desc">
+  <div class="sm-panel" data-sm-panel>
+    <span class="sm-scan" data-sm-scan aria-hidden="true"></span>
+    <span class="sm-scan" data-sm-scan aria-hidden="true"></span>
+    <span class="sm-c sm-c1" aria-hidden="true"></span><span class="sm-c sm-c2" aria-hidden="true"></span>
+    <span class="sm-c sm-c3" aria-hidden="true"></span><span class="sm-c sm-c4" aria-hidden="true"></span>
+
+    <header class="sm-top" data-sm-fade>
+      <svg class="sm-icon" viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+        <path d="M16 3.5 29.5 27h-27z" />
+        <path d="M16 12v8" stroke-width="1.6" />
+        <path d="M16 23.2v.6" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span class="sm-code">AVISO // SPOILERS</span>
+    </header>
+
+    <h2 class="sm-title" id="sm-title">
+      <span class="sm-line"><span data-sm-line>CONTÉM</span></span>
+      <span class="sm-line"><span data-sm-line>SPOILERS</span></span>
+    </h2>
+
+    <p class="sm-text" id="sm-desc" data-sm-fade>
+      A versão com spoilers revela mortes de personagens e acontecimentos importantes de <em>Avengers: Doomsday</em>.
+      Se você ainda não assistiu ao filme, fique na versão sem spoilers.
+    </p>
+
+    <div class="sm-actions" data-sm-fade>
+      <button type="button" class="sm-btn sm-btn-ghost" data-sm-cancel autofocus>VOLTAR</button>
+      <button type="button" class="sm-btn sm-btn-primary" data-sm-confirm data-magnetic>REVELAR SPOILERS</button>
+    </div>
+  </div>
+</dialog>

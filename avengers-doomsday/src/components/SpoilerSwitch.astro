@@ -1,4 +1,22 @@
 ---
-// STUB
+// Switch fixo (canto superior direito). O estado real vive em <html data-spoilers>; spoilers.ts delega o clique.
+import '../styles/spoiler.css';
+import '../styles/flame.css';
 ---
-<button data-spoiler-switch type="button">Spoilers</button>
+<div class="ss-wrap">
+  <button
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Mostrar spoilers"
+    class="ss"
+    data-spoiler-switch
+    data-magnetic
+    data-cursor="SPOILERS"
+  >
+    <span class="ss-label ss-off">SEM SPOILERS</span>
+    <span class="ss-track" aria-hidden="true"><span class="ss-thumb"></span></span>
+    <span class="ss-label ss-on">COM SPOILERS</span>
+  </button>
+  <span class="sr-only" aria-live="polite" data-spoiler-live></span>
+</div>
