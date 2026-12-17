@@ -76,7 +76,12 @@ export function initActs(): void {
           scrollTrigger: st(a2plate, { start: 'top 80%', toggleActions: 'play none none none' }) });
       q('.a2-item', root).forEach((el) => enter(el, { x: 40, opacity: 0 }));
 
-      // ACT 03: cards escalonados com y + clip-path
+      // ACT 03: placa do Thor + cards escalonados com y + clip-path
+      const a3plate = root.querySelector('[data-a3-plate]');
+      if (a3plate) gsap.fromTo(a3plate,
+        { clipPath: 'polygon(0% 0%, 0% 0%, -25% 100%, -25% 100%)' },
+        { clipPath: 'polygon(0% 0%, 125% 0%, 100% 100%, 0% 100%)', duration: 1.5, ease: 'expo.out',
+          scrollTrigger: st(a3plate, { start: 'top 82%', toggleActions: 'play none none none' }) });
       q('.a3-cell', root).forEach((cell, i) => {
         const item = cell.querySelector('.act-item');
         if (item) enter(item, { y: 90 + (i % 3) * 30, clipPath: 'inset(14% 0% 0% 0%)', opacity: 0, duration: 1.3, ease: 'expo.out' }, 'top 90%');
@@ -153,7 +158,4 @@ export function initActs(): void {
 
     return () => { ctxCleanups.splice(0).forEach((f) => f()); ctx.revert(); };
   });
-
-  // Fontes mudam a medida das linhas e das alturas dos pins.
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }

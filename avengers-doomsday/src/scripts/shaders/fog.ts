@@ -52,6 +52,17 @@ float fbm(vec2 p) {
   return v;
 }
 
+float fbm3(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 3; i++) {
+    v += a * noise(p);
+    p = p * 2.03 + vec2(17.1, 9.2);
+    a *= 0.5;
+  }
+  return v;
+}
+
 // Poeira em suspensão: um ponto fraco por célula, deriva lenta e cintilação suave.
 float dust(vec2 p, float scale, float speed) {
   vec2 g = p * scale + vec2(uTime * speed * 0.3, uTime * speed);
@@ -80,7 +91,7 @@ void main() {
   vec2 d = p - L;
   float dist = length(d);
   float ang = atan(d.y, d.x);
-  float r = fbm(vec2(ang * 3.0 + t * 2.0, uScroll * 0.6 + t));
+  float r = fbm3(vec2(ang * 3.0 + t * 2.0, uScroll * 0.6 + t));
   float rays = smoothstep(0.35, 0.9, r) * exp(-dist * 1.3);
   rays *= 0.4 + 0.6 * fog;
 

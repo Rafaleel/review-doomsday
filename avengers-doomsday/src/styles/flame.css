@@ -1,12 +1,12 @@
 /* Complemento CSS do fogo: funciona sem canvas e em reduced-motion. flame.ts marca o alvo com [data-flame-on]
    e atualiza --fx/--fy (px relativos ao elemento). Só opacity/transform. */
 .sc-glow {
-  inset: auto; top: 0; left: 0; width: 460px; height: 460px; border-radius: 50%; opacity: 0;
-  background: radial-gradient(closest-side, rgb(70 255 160 / 0.2), rgb(31 122 84 / 0.1) 55%, transparent);
+  inset: auto; top: 0; left: 0; width: 360px; height: 360px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(70 255 160 / 0.14), rgb(31 122 84 / 0.07) 52%, transparent);
   transform: translate(calc(var(--fx, 0px) - 50%), calc(var(--fy, 0px) - 50%)) scale(var(--gs, 1));
   transition: opacity 0.5s var(--ease-cine);
 }
-.sc-edge { inset: 0; border: 1px solid rgb(31 122 84); opacity: 0; transition: opacity 0.45s var(--ease-cine); }
+.sc-edge { inset: 0; border: 1px solid rgb(31 122 84); opacity: 0; transition: opacity 0.45s var(--ease-cine), border-color 0.35s var(--ease-cine); }
 .sc-rule { top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--color-doom-glow), transparent); transform: scaleX(0); opacity: 0; transition: transform 0.7s var(--ease-cine), opacity 0.4s; }
 .sc-title { transition: transform 0.5s var(--ease-cine); }
 
@@ -20,7 +20,19 @@
 .sc[data-flame-on] .sc-rule { transform: scaleX(1); opacity: 1; }
 .sc[data-flame-on] .sc-title { transform: translateX(6px); }
 .sc[data-flame-on] .sc-idx { color: var(--color-doom-glow); }
-.sc[data-flame-on] .sc-c { border-color: rgb(70 255 160 / 0.75); }
+
+/* Lock-on dos 4 cantos no hover/foco. */
+.sc[data-flame-on] .sc-c { border-color: rgb(70 255 160 / 0.8); }
+.sc[data-flame-on] .sc-c1 { transform: translate(-2px, -2px); }
+.sc[data-flame-on] .sc-c2 { transform: translate(2px, -2px); }
+.sc[data-flame-on] .sc-c3 { transform: translate(-2px, 2px); }
+.sc[data-flame-on] .sc-c4 { transform: translate(2px, 2px); }
+
+/* Coerência editorial em cards de ponto fraco, mantendo o fogo verde no canvas. */
+.sc[data-tone="flaw"][data-flame-on] .sc-c { border-color: rgb(224 145 115 / 0.75); }
+.sc[data-tone="flaw"][data-flame-on] .sc-edge { border-color: var(--color-flaw); }
+.sc[data-tone="flaw"][data-flame-on] .sc-rule { background: linear-gradient(90deg, transparent, var(--color-flaw-soft), transparent); opacity: 0.55; }
+.sc[data-tone="flaw"][data-flame-on] .sc-idx { color: var(--color-flaw-soft); }
 .sc[data-tone="flaw"][data-flame-on] .sc-glow { animation: flame-pulse 2.8s ease-in-out infinite; }
 @keyframes flame-pulse { 50% { opacity: calc(var(--gi, 0.5) * 0.45); } }
 
@@ -35,6 +47,10 @@
 @keyframes flame-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc[data-flame-on] .sc-title { transform: none; }
+  .sc[data-flame-on] .sc-title,
+  .sc[data-flame-on] .sc-c1,
+  .sc[data-flame-on] .sc-c2,
+  .sc[data-flame-on] .sc-c3,
+  .sc[data-flame-on] .sc-c4 { transform: none; }
   .sc[data-flame-on] .sc-glow, .sc[data-flame-on] .sc-ring > i { animation: none !important; }
 }

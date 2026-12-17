@@ -63,6 +63,15 @@ const tc = (i: number) => `0${Math.floor((i * 20 + 14) / 60)}:${pad((i * 20 + 14
       })}
     </ul>
 
-    <div class="gallery__progress" aria-hidden="true"><span class="gallery__playhead" data-gallery-playhead></span></div>
+    <div class="gallery__progress" aria-hidden="true">
+      {scenes.map((s, i) => (
+        <span
+          class={`gallery__tick${s.spoilerOnly ? ' is-secret' : ''}`}
+          style={`left:${(i / (scenes.length - 1)) * 100}%`}
+          data-gallery-tick={i}
+        ></span>
+      ))}
+      <span class="gallery__playhead" data-gallery-playhead></span>
+    </div>
   </div>
 </section>

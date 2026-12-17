@@ -26,7 +26,12 @@ export function initChromeProgress(): void {
 
   const setX = gsap.quickSetter(head, 'x', 'px') as (v: number) => void;
   const setScale = gsap.quickSetter(fill, 'scaleX') as (v: number) => void;
-  const marks = [...root.querySelectorAll<HTMLElement>('[data-p-mark]')].map((el) => ({ el, pos: 0 }));
+  const marks = [...root.querySelectorAll<HTMLElement>('[data-p-mark]')].map((el) => ({
+    el,
+    link: el.firstElementChild,
+    pos: 0,
+    visible: false,
+  }));
 
   let width = bar.clientWidth;
   let progress = 0;
@@ -34,6 +39,7 @@ export function initChromeProgress(): void {
   let lastTc = '';
   let active = -1;
 
+  // Apenas valores cacheados (zero leitura de DOM).
   const paint = () => {
     setX(progress * width);
     setScale(progress);
@@ -42,27 +48,37 @@ export function initChromeProgress(): void {
     const t = timecode(progress);
     if (tc && t !== lastTc) { lastTc = t; tc.textContent = t; }
     let a = -1;
-    marks.forEach((m, i) => { if (!m.el.hidden && m.pos <= progress + 0.0005) a = i; });
+    for (let i = 0; i < marks.length; i++) {
+      const m = marks[i];
+      if (m.visible && m.pos <= progress + 0.0005) a = i;
+    }
     if (a !== active) {
       marks[active]?.el.removeAttribute('data-active');
-      marks[active]?.el.firstElementChild?.removeAttribute('aria-current');
+      marks[active]?.link?.removeAttribute('aria-current');
       marks[a]?.el.setAttribute('data-active', '');
-      marks[a]?.el.firstElementChild?.setAttribute('aria-current', 'true');
+      marks[a]?.link?.setAttribute('aria-current', 'true');
       active = a;
     }
   };
 
-  // Posição real de cada seção, medida só no refresh (pins já aplicados).
+  // Posição real de cada seção, medida em lote no refresh (pins já aplicados).
   const layout = () => {
     width = bar.clientWidth;
     const max = ScrollTrigger.maxScroll(window) || 1;
-    marks.forEach((m) => {
+    const sy = window.scrollY;
+    const measurements = marks.map((m) => {
       const id = m.el.dataset.pMark ?? '';
       const sec = document.querySelector<HTMLElement>(`[data-section="${id}"]`);
-      m.el.hidden = !sec;
-      if (!sec) return;
-      m.pos = gsap.utils.clamp(0, 1, (sec.getBoundingClientRect().top + window.scrollY) / max);
-      m.el.style.setProperty('--x', m.pos.toFixed(4));
+      const pos = sec ? gsap.utils.clamp(0, 1, (sec.getBoundingClientRect().top + sy) / max) : 0;
+      return { visible: !!sec, pos };
+    });
+    marks.forEach((m, i) => {
+      const { visible, pos } = measurements[i];
+      m.visible = visible;
+      m.el.hidden = !visible;
+      if (!visible) return;
+      m.pos = pos;
+      m.el.style.setProperty('--x', pos.toFixed(4));
     });
     paint();
   };

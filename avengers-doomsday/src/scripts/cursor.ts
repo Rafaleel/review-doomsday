@@ -48,7 +48,13 @@ export function initCursor(): void {
 
     const frame = () => {
       raf = 0;
-      if (dirty) measure();
+      if (dirty) {
+        measure();
+        if (hover && hover.isConnected && !hoverCenter) {
+          const b = hover.getBoundingClientRect();
+          hoverCenter = [b.left + b.width / 2, b.top + b.height / 2];
+        }
+      }
       for (const m of mags) {
         const ddx = px - m.cx, ddy = py - m.cy;
         if (Math.hypot(ddx, ddy) < m.r) {
@@ -74,9 +80,19 @@ export function initCursor(): void {
       // Em campos de texto o customizado some e o nativo (auto) assume.
       ring.toggleAttribute('data-on', shown && !field);
       dot.toggleAttribute('data-on', shown && !field);
-      hover = state === 'link' ? link as Element : null;
-      if (hover) { const b = hover.getBoundingClientRect(); hoverCenter = [b.left + b.width / 2, b.top + b.height / 2]; }
-      else hoverCenter = null;
+      const nextHover = state === 'link' ? (link as Element) : null;
+      if (nextHover !== hover) {
+        hover = nextHover;
+        if (hover) {
+          const b = hover.getBoundingClientRect();
+          hoverCenter = [b.left + b.width / 2, b.top + b.height / 2];
+        } else {
+          hoverCenter = null;
+        }
+      } else if (hover && !hoverCenter) {
+        const b = hover.getBoundingClientRect();
+        hoverCenter = [b.left + b.width / 2, b.top + b.height / 2];
+      }
     };
 
     const onMove = (e: PointerEvent) => {
@@ -90,11 +106,11 @@ export function initCursor(): void {
       // Sobre links/botões o anel é puxado ~30% em direção ao centro do elemento.
       if (hoverCenter) { rx(px + (hoverCenter[0] - px) * 0.3); ry(py + (hoverCenter[1] - py) * 0.3); }
       else { rx(px); ry(py); }
-      if (!raf) raf = requestAnimationFrame(frame);
+      if (!raf && (dirty || mags.length > 0)) raf = requestAnimationFrame(frame);
     };
     const onOver = (e: PointerEvent) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') setState(e.target as Element); };
     const onLeave = () => { shown = false; ring.removeAttribute('data-on'); dot.removeAttribute('data-on'); };
-    const onDirty = () => { dirty = true; };
+    const onDirty = () => { dirty = true; hoverCenter = null; };
 
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerover', onOver, { passive: true });

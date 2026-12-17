@@ -37,6 +37,29 @@
 .hero__mark--bl { bottom: -8px; left: -8px; border-bottom-width: 1px; border-left-width: 1px; }
 .hero__mark--br { bottom: -8px; right: -8px; border-bottom-width: 1px; border-right-width: 1px; }
 
+/* Réguas laterais de calibração anamórfica 2.39:1 (só desktop) */
+.hero__ticks {
+  --fw: min(88vw, 185svh);
+  top: calc(50% - var(--fw) / 4.78);
+  height: calc(var(--fw) / 2.39);
+  display: flex; align-items: stretch; gap: 0.45rem;
+  pointer-events: none;
+}
+.hero__ticks--l { left: clamp(0.65rem, 1.5vw, 1.5rem); }
+.hero__ticks--r { right: clamp(0.65rem, 1.5vw, 1.5rem); }
+.hero__ticks-scale {
+  width: 7px; height: 100%; opacity: 0.7;
+  background-image: repeating-linear-gradient(to bottom, var(--hair) 0 1px, transparent 1px 14px);
+}
+.hero__ticks--l .hero__ticks-scale { border-left: 1px solid var(--hair); }
+.hero__ticks--r .hero__ticks-scale { border-right: 1px solid var(--hair); }
+.hero__ticks-label {
+  align-self: center;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--color-brushed); opacity: 0.35; white-space: nowrap;
+}
+
 .hero__vignette {
   inset: -20%;
   background: radial-gradient(ellipse at 50% 50%, transparent 38%, rgb(6 9 10 / 0.9) 82%);
@@ -82,6 +105,7 @@
   position: absolute; left: 0; right: 0; bottom: 12svh; margin: 0; padding: 0 1.5rem; text-align: center;
   font-family: var(--font-serif); font-style: italic; font-size: clamp(1.1rem, 2.2vw, 1.75rem); letter-spacing: 0;
   text-transform: none; color: var(--fg);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.85), 0 1px 3px rgb(0 0 0 / 0.9);
 }
 
 .hero__scroll-line { position: relative; display: block; width: 1px; height: 36px; overflow: hidden; background: var(--hair); }
@@ -96,6 +120,7 @@
   .hero__tagline { bottom: 16svh; }
 }
 @media (max-width: 767px) {
+  .hero__ticks { display: none; }
   /* O switch de spoilers fica fixo no topo central: o roteiro desce abaixo dele. */
   .hero__corner--tl { top: 3.6rem; }
   .hero__corner--tl span:first-child { display: none; }

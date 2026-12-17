@@ -8,6 +8,9 @@
   --color-bone: #e8ece9;
   --color-doom: #1f7a54;
   --color-doom-glow: #46ffa0;
+  --color-praise-hi: #5fdba7;
+  --color-flaw: #c46b4b;
+  --color-flaw-soft: #e09173;
   --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -29,6 +32,7 @@ html {
   font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 1.2s var(--ease-cine);
 }
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }

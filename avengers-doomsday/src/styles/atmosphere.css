@@ -22,17 +22,20 @@ html.has-webgl [data-atmosphere]::before { display: none; }
 }
 
 [data-grain] {
-  position: fixed; inset: -50%; width: 200%; height: 200%; z-index: 50; pointer-events: none;
-  background-image: var(--g0); background-size: 256px 256px; mix-blend-mode: overlay; opacity: 0.09;
+  position: fixed; inset: -25%; width: 150%; height: 150%; z-index: 50; pointer-events: none;
+  background-image: var(--grain-img); background-size: 256px 256px; mix-blend-mode: overlay; opacity: 0.085;
   will-change: transform;
-  animation: grain-dance 0.5s steps(1) infinite; /* 6 passos em 0.5s = 12 fps */
+  animation: grain-dance 0.66s steps(1) infinite; /* 8 passos em 0.66s ≈ 12 fps, apenas compositor */
 }
 @keyframes grain-dance {
-  0% { background-image: var(--g0); transform: translate(0, 0); }
-  17% { background-image: var(--g1); transform: translate(-6%, 4%); }
-  33% { background-image: var(--g2); transform: translate(5%, -7%); }
-  50% { background-image: var(--g3); transform: translate(-3%, -4%); }
-  67% { background-image: var(--g4); transform: translate(7%, 6%); }
-  83% { background-image: var(--g1); transform: translate(-8%, 1%); }
+  0% { transform: translate3d(0, 0, 0); }
+  12.5% { transform: translate3d(-6%, 4%, 0); }
+  25% { transform: translate3d(5%, -7%, 0); }
+  37.5% { transform: translate3d(-3%, -5%, 0); }
+  50% { transform: translate3d(7%, 5%, 0); }
+  62.5% { transform: translate3d(-8%, 2%, 0); }
+  75% { transform: translate3d(4%, 8%, 0); }
+  87.5% { transform: translate3d(-5%, -8%, 0); }
 }
+[data-grain][data-paused] { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { [data-grain] { animation: none !important; } }

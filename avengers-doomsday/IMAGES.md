@@ -8,10 +8,12 @@ Todas as imagens são **oficiais da Marvel Studios / Disney**, baixadas de `cdn.
 | `public/images/hero/hero-doom.jpg` | 2000×667 | Cena 06 da galeria, placa do ato 4, faixa entre os atos 1 e 2 | https://cdn.marvel.com/content/2x/avengersdoomsday_lob_mas_dsk_03.webp | não |
 | `public/images/scenes/cena-01.webp` | 1396×784 | Cena 01 (incursão), placa do ato 1 | https://cdn.marvel.com/content/2x/avengers_doomsday_incursions.webp | não |
 | `public/images/scenes/cena-02.webp` | 1560×876 | Cena 02 (Doom), placa do ato 2 | https://cdn.marvel.com/content/2x/avengers_doomsday_doom_card_russos.webp | não |
-| `public/images/scenes/cena-03.webp` | 1560×876 | Cena 03 (Thor), faixa entre os atos 2 e 3 | https://cdn.marvel.com/content/2x/avengers_doomsday_thor.webp | não |
+| `public/images/scenes/cena-03.webp` | 1560×876 | Cena 03 (Thor), placa do ato 3 (Elenco), faixa entre os atos 2 e 3 | https://cdn.marvel.com/content/2x/avengers_doomsday_thor.webp | não |
 | `public/images/scenes/cena-04.webp` | 1560×876 | Cena 04 (grupo) | https://cdn.marvel.com/content/2x/avengers_doomsday_reed_shangchi_yelena_sam.webp | **sim** (`spoilerOnly`) |
 | `public/images/scenes/cena-05.webp` | 1560×876 | Cena 05 (Thor e Steve Rogers) | https://cdn.marvel.com/content/2x/avengers_doomsday_steve_thor.webp | **sim** (`spoilerOnly`) |
 | `public/images/acts/vitral-doom.jpg` | 1086×610 | Cena 07 (vitral), placa do ato 5, faixa entre os atos 3 e 4 | https://cdn.marvel.com/content/2x/infinity_vision_avengers_doomsday_card.webp | não |
+
+> Além dos usos principais na tabela, as imagens oficiais não-spoiler (`cena-01.webp`, `cena-02.webp`, `cena-03.webp`, `hero-doom.jpg` e `hero-vitral.jpg`) também compõem recortes sutis de fundo dos cards por ato.
 
 ## Como trocar ou acrescentar uma imagem
 1. Coloque o arquivo em `public/images/scenes/` (ou `hero/`, `acts/`), de preferência 16:9 e com pelo menos 1500 px de largura.
