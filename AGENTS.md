@@ -50,17 +50,14 @@ Eventos em `document`: `spoilers:change` `{on}`, `scroll:lock` `{locked}`, `scro
 7. Imagens e direitos: usar **somente fontes oficiais** (marvel.com, Disney) ou material do próprio autor. Registrar cada imagem em `avengers-doomsday/IMAGES.md` (fonte, resolução, crédito). A linha de crédito Marvel Studios / Disney fica no Veredito. O dono confirmou que os termos permitem o uso.
 
 ## Estado atual
-- Funcionando e verificado: hero pinado, ACT 01–05, galeria horizontal, veredito, switch + modal de spoilers, fogo verde (6 variantes), atmosfera WebGL, grain, barra de progresso, cursor customizado, build com base path sem 404.
-- Imagens oficiais em uso: hero (`public/images/hero/hero-doom.jpg`), cena 01 (heróis reunidos) e cena 02 (Doom), as duas com baixa resolução. Cenas 03–07 ainda são placeholders SVG.
-- Nada foi enviado ao GitHub ainda (só commits locais na branch `feat/avengers-doomsday`).
+- Funcionando e verificado: hero pinado (arte oficial em vitral, título AVENGERS + DOOMSDAY serif com animação por letra), ACT 01–05, faixas de transição com imagens oficiais entre os atos, cards com arte, numeral fantasma e régua de tom, galeria horizontal com 7 frames 16:9 oficiais (2 deles só com spoilers), veredito (nota 8, autor Rafaleel), switch + modal de spoilers, fogo verde (6 variantes), atmosfera WebGL, grain, barra de progresso, cursor customizado com o nativo oculto em toda a página (exceto campos de texto e modal aberto), build com base path.
+- Todas as imagens são oficiais (ver `avengers-doomsday/IMAGES.md`). Não há stills oficiais das cenas do Ciclope, Magneto, Shang-Chi×Gambit, luta final e despedida: não inventar legenda nem usar imagem que não as mostre.
+- Nada foi enviado ao GitHub ainda (só commits locais na branch `feat/avengers-doomsday`). Repositório alvo: `review-doomsday`; falta o dono decidir público ou privado.
 
-## Backlog / pedidos do dono (em andamento)
-1. Imagens em **alta qualidade**; as atuais da galeria são ruins e mal centralizadas, e só há duas.
-2. **Ocultar o cursor nativo** em toda a página: só a bolinha/anel customizado deve aparecer (manter o nativo em campos de texto e quando o modal está aberto, por acessibilidade).
-3. Hero: **outra imagem de alta qualidade** e o título "AVENGERS: DOOMSDAY" escrito de forma diferente, com **animação mais marcante**.
-4. Os **cards de itens estão vazios demais**: enriquecer (conteúdo visual, hierarquia, detalhes) sem inventar opinião.
-5. As **transições entre atos** devem usar imagens/mudar de linguagem visual.
-6. **Galeria**: mais imagens, boa resolução, bem centralizadas no frame.
+## Backlog (ideias, não pedidos em aberto)
+- Trocar as duas imagens de menor resolução (cena 01 e vitral) se surgirem versões maiores oficiais.
+- Verificar o fogo verde e o vortex em movimento numa GPU real.
+- Push, PR e merge só com autorização explícita do dono.
 
 ## Como trabalhar aqui
 - **Git**: uma branch por parte do trabalho (`feat/…`, `fix/…`); nunca commitar direto na `main`; commits pequenos e frequentes, mensagens em português; **push, PR e merge só com autorização explícita do dono**.
