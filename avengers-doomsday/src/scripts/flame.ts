@@ -11,6 +11,7 @@ interface Act {
   ptr: boolean; foc: boolean; touch: boolean; touchTimer: number; off: boolean;
   s: number; r: Rect; mt: number; tx: number; ty: number; vx: number; seed: number;
   acc: number; acc2: number; head: number; fx: number; fy: number; n: number;
+  lastFx: number; lastFy: number; nextFx: number; nextFy: number;
 }
 interface P {
   on: boolean; k: number; x: number; y: number; ox: number; oy: number; vx: number; vy: number; age: number; max: number;
@@ -51,9 +52,8 @@ let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
 const tongues: HTMLCanvasElement[] = []; // [shape * N_ST + stage]
 const blobs: HTMLCanvasElement[] = [];   // brilhos redondos: só fumaça e brilhos pontuais
-const PAL: string[] = [];
 let cw = 0, ch = 0, cdpr = 1;
-let raf = 0, last = 0;
+let raf = 0, last = 0, resizeTimer = 0;
 let px = 0, py = 0;
 let rm: MediaQueryList;
 const holes: Rect[] = [{ x: 0, y: 0, w: 0, h: 0 }, { x: 0, y: 0, w: 0, h: 0 }];
@@ -102,7 +102,6 @@ function ensureCanvas(): boolean {
   for (let s = 0; s < N_SHAPES; s++) {
     for (let i = 0; i < N_ST; i++) {
       const [r, gr, b] = palette(i / (N_ST - 1)).map(Math.round);
-      if (s === 0) PAL.push(`rgb(${r},${gr},${b})`);
       const t = document.createElement('canvas');
       t.width = 64; t.height = 128;
       const sg = t.getContext('2d');
@@ -148,7 +147,7 @@ function ensureCanvas(): boolean {
 
 function fit(): void {
   if (!canvas || !ctx) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const w = window.innerWidth, h = window.innerHeight;
   if (w === cw && h === ch && dpr === cdpr) return;
   cw = w; ch = h; cdpr = dpr;
@@ -208,57 +207,70 @@ function emit(a: Act, dt: number, time: number): void {
   const k = a.s * tp.e * pulse;
   switch (a.v) {
     case 'torch': {
-      // 6–9 colunas; cada uma lança línguas largas que sobem, ondulam e afinam. Brasas passam da ponta.
+      // 6–9 colunas; foco de 65% nas bordas laterais/base para emoldurar sem ofuscar o texto.
       const cols = clamp(Math.round(r.w / 48), 6, 9);
-      const H = Math.min(Math.min(r.h * 0.62, 190) * tp.h, (r.h + a.mt) * 0.9);
-      a.acc += cols * 8 * k * dt;
+      const H = Math.min(Math.min(r.h * 0.3, 84) * tp.h, (r.h + a.mt) * 0.75);
+      a.acc += cols * 7 * k * dt;
       for (let n = 0; a.acc >= 1 && n < 10; n++, a.acc -= 1) {
         const p = alloc(K_TONGUE, a); if (!p) break;
-        const col = (rnd() * cols) | 0;
+        const edge = rnd() < 0.65;
+        const col = edge ? (rnd() < 0.5 ? 0 : cols - 1) : (rnd() * cols) | 0;
         const cf = 0.8 + 0.2 * Math.sin(time * 9 + col * 1.7); // flicker por coluna
-        p.max = 0.5 + rnd() * 0.6;
-        p.size = H * (0.55 + rnd() * 0.45) * cf; p.str = 0.3 + rnd() * 0.16;
-        p.p1 = r.x + (col + 0.5 + (rnd() - 0.5) * 0.5) * (r.w / cols);
+        const localH = H * (edge ? 1 : 0.72);
+        p.max = 0.45 + rnd() * 0.5;
+        p.size = localH * (0.55 + rnd() * 0.45) * cf; p.str = 0.3 + rnd() * 0.14;
+        p.p1 = edge
+          ? r.x + (col === 0 ? rnd() * 0.18 : 0.82 + rnd() * 0.18) * r.w
+          : r.x + (col + 0.5 + (rnd() - 0.5) * 0.5) * (r.w / cols);
         p.x = p.ox = p.p1; p.y = p.oy = r.y + r.h - p.size * 0.35;
-        const D = H * 0.55;
-        p.vy = -(D / p.max) * 0.9; p.p2 = -(D / p.max) * 0.8; // sobe com aceleração leve
-        p.p3 = rnd() * 100; p.p4 = 6 + rnd() * 10; p.a = 0.5 * tp.al; p.ts = tp.ts;
+        const D = localH * 0.5;
+        p.vy = -(D / p.max) * 0.85; p.p2 = -(D / p.max) * 0.75; // sobe com aceleração leve
+        p.p3 = rnd() * 100; p.p4 = 5 + rnd() * 8; p.a = 0.42 * tp.al; p.ts = tp.ts;
         if (tp.smoke > 0 && rnd() < 0.2 * tp.smoke) {
           const s = alloc(K_SMOKE, a);
-          if (s) { s.x = p.p1; s.y = r.y + r.h - H * 0.7; s.vx = (rnd() - 0.5) * 14; s.vy = -(22 + rnd() * 20); s.max = 1.6 + rnd(); s.size = 36 + rnd() * 24; s.a = 0.07; s.ts = 0.4; }
+          if (s) { s.x = p.p1; s.y = r.y + r.h - localH * 0.7; s.vx = (rnd() - 0.5) * 14; s.vy = -(22 + rnd() * 20); s.max = 1.6 + rnd(); s.size = 32 + rnd() * 20; s.a = 0.06; s.ts = 0.4; }
         }
       }
-      a.acc2 += 16 * k * dt; // brasas na ponta
+      a.acc2 += 14 * k * dt; // brasas na ponta
       for (let n = 0; a.acc2 >= 1 && n < 6; n++, a.acc2 -= 1) {
         const p = alloc(K_SPARK, a); if (!p) break;
-        p.x = p.ox = r.x + rnd() * r.w; p.y = p.oy = r.y + r.h - H * (0.25 + rnd() * 0.3);
-        p.vy = -(70 + rnd() * 90); p.p1 = (rnd() - 0.5) * 80; p.p3 = rnd() * 100; p.p4 = 14;
-        p.max = 0.7 + rnd() * 0.7; p.size = 5 + rnd() * 4; p.a = 0.85; p.ts = tp.ts;
+        const edge = rnd() < 0.65;
+        p.x = p.ox = edge ? r.x + (rnd() < 0.5 ? rnd() * 0.2 : 0.8 + rnd() * 0.2) * r.w : r.x + rnd() * r.w;
+        p.y = p.oy = r.y + r.h - H * (0.2 + rnd() * 0.35);
+        p.vy = -(60 + rnd() * 80); p.p1 = (rnd() - 0.5) * 70; p.p3 = rnd() * 100; p.p4 = 12;
+        p.max = 0.65 + rnd() * 0.6; p.size = 5 + rnd() * 4; p.a = 0.8; p.ts = tp.ts;
       }
       break;
     }
     case 'ember': {
-      // Muitas faíscas pequenas com rastro curto, derivando de lado; pouquíssima chama.
+      // Faíscas concentradas na moldura (base 30% ou laterais 18%) para não cruzar sobre o texto.
       const area = clamp((r.w * r.h) / 50000, 0.7, 2);
       a.acc += 75 * area * k * dt;
       for (let n = 0; a.acc >= 1 && n < 14; n++, a.acc -= 1) {
         const p = alloc(K_SPARK, a); if (!p) break;
-        p.x = p.ox = r.x + rnd() * r.w; p.y = p.oy = r.y + r.h * (0.35 + 0.65 * rnd());
-        p.vy = -(45 + rnd() * 95); p.vx = (rnd() - 0.5) * 20;
-        p.p1 = (rnd() < 0.5 ? -1 : 1) * (25 + rnd() * 50); // vento lateral
-        p.p3 = rnd() * 100; p.p4 = 14 + rnd() * 18;
-        p.max = 0.9 + rnd() * 1.1; p.size = 6 + rnd() * 6; p.a = 1; p.ts = tp.ts;
+        if (rnd() < 0.55) {
+          p.x = p.ox = r.x + rnd() * r.w;
+          p.y = p.oy = r.y + r.h * (0.7 + 0.3 * rnd());
+        } else {
+          const left = rnd() < 0.5;
+          p.x = p.ox = r.x + (left ? rnd() * 0.18 : 0.82 + rnd() * 0.18) * r.w;
+          p.y = p.oy = r.y + r.h * (0.15 + 0.85 * rnd());
+        }
+        p.vy = -(40 + rnd() * 85); p.vx = (rnd() - 0.5) * 18;
+        p.p1 = (p.x < r.x + r.w * 0.5 ? -1 : 1) * (18 + rnd() * 35); // deriva suave acompanhando a borda
+        p.p3 = rnd() * 100; p.p4 = 12 + rnd() * 14;
+        p.max = 0.85 + rnd() * 1.0; p.size = 5.5 + rnd() * 5.5; p.a = 0.95; p.ts = tp.ts;
       }
       a.acc2 += 5 * k * dt; // poucas chamas baixas na base
       for (let n = 0; a.acc2 >= 1 && n < 3; n++, a.acc2 -= 1) {
         const p = alloc(K_TONGUE, a); if (!p) break;
-        p.max = 0.6 + rnd() * 0.3; p.size = 34 + rnd() * 16; p.str = 0.4;
+        p.max = 0.55 + rnd() * 0.3; p.size = 28 + rnd() * 14; p.str = 0.4;
         p.p1 = r.x + rnd() * r.w; p.x = p.ox = p.p1; p.y = p.oy = r.y + r.h - p.size * 0.3;
-        p.vy = -(36 / p.max); p.p2 = -20; p.p3 = rnd() * 100; p.p4 = 5; p.a = 0.22 * tp.al; p.ts = tp.ts;
+        p.vy = -(32 / p.max); p.p2 = -18; p.p3 = rnd() * 100; p.p4 = 5; p.a = 0.2 * tp.al; p.ts = tp.ts;
       }
       if (tp.smoke > 0 && rnd() < 0.05 * tp.smoke) {
         const s = alloc(K_SMOKE, a);
-        if (s) { s.x = r.x + rnd() * r.w; s.y = r.y + r.h * 0.8; s.vx = 8; s.vy = -20; s.max = 2; s.size = 40; s.a = 0.06; s.ts = 0.4; }
+        if (s) { s.x = r.x + rnd() * r.w; s.y = r.y + r.h * 0.85; s.vx = 8; s.vy = -18; s.max = 1.8; s.size = 36; s.a = 0.06; s.ts = 0.4; }
       }
       break;
     }
@@ -278,18 +290,18 @@ function emit(a: Act, dt: number, time: number): void {
       break;
     }
     case 'vortex': {
-      // Coluna helicoidal: poucas línguas longas e finas nascem na base sob o cursor, giram fechando o raio e sobem até 0,5x a altura.
-      const R0 = Math.min(r.w * 0.3, 130) * 0.9;
-      const Hh = Math.min(r.h * 0.5, 170) * tp.h;
+      // Coluna helicoidal ancorada no terço inferior sob o cursor, contida para não tapar a leitura.
+      const R0 = Math.min(r.w * 0.26, 105) * 0.85;
+      const Hh = Math.min(r.h * 0.34, 108) * tp.h;
       a.acc += 30 * k * dt; // ~1s de vida => 25-40 vivas
       for (let n = 0; a.acc >= 1 && n < 4; n++, a.acc -= 1) {
         const p = alloc(K_VORTEX, a); if (!p) break;
-        const v = 0.6 + rnd() * 1.0; // tamanhos diferentes (0.6x-1.6x)
-        p.max = 0.9 + rnd() * 0.3;
+        const v = 0.6 + rnd() * 0.9; // tamanhos diferentes
+        p.max = 0.85 + rnd() * 0.3;
         p.p1 = rnd() * TAU; p.p2 = R0 * (0.7 + rnd() * 0.3); p.p3 = 2.2 + rnd() * 1.4; p.p4 = Hh * (0.8 + rnd() * 0.2);
         p.vy = p.p4 / p.max; // velocidade de subida, usada na orientação
         p.x = p.ox = a.tx; p.y = p.oy = r.y + r.h - 6; p.hx1 = p.hx2 = p.x; p.hy1 = p.hy2 = p.y; p.hT = 0;
-        p.size = 52 * v; p.str = 0.2 + rnd() * 0.04; p.a = 0.36 * tp.al; p.ts = tp.ts - 0.05;
+        p.size = 46 * v; p.str = 0.2 + rnd() * 0.04; p.a = 0.28 * tp.al; p.ts = tp.ts - 0.05;
       }
       break;
     }
@@ -357,15 +369,15 @@ function ambient(a: Act, time: number): void {
   const g = ctx!, r = a.r, tp = TONE[a.tone];
   switch (a.v) {
     case 'torch': {
-      // Base larga e densa: leito de línguas baixas e largas com flicker próprio, colado na borda inferior.
+      // Base larga e contida: leito de línguas baixas colado na borda inferior.
       const cols = clamp(Math.round(r.w / 48), 6, 9) * 2;
       const pulse = a.tone === 'flaw' ? 0.78 + 0.22 * Math.sin(time * 1.5) : 1;
       for (let i = 0; i < cols; i++) {
         const f = 0.6 + 0.4 * Math.sin(time * 11 + i * 2.3 + a.seed) * Math.sin(time * 5.3 + i * 1.1);
         const hv = 0.6 + 0.8 * hash(i + a.seed); // alturas irregulares: evita o ar de fileira de gotas
-        const w = (r.w / cols) * (1.7 + hv * 0.8), h = (22 + 40 * f * hv) * tp.h;
+        const w = (r.w / cols) * (1.7 + hv * 0.8), h = (14 + 24 * f * hv) * tp.h;
         const lean = Math.sin(time * 3 + i) * 0.15;
-        tongue(i % 3, 2 + (a.tone === 'flaw' ? 2 : 0), r.x + (i + 0.5 + (hash(i * 3 + a.seed) - 0.5) * 0.6) * (r.w / cols), r.y + r.h + 2 - h / 2, w, h, lean, 0.3 * a.s * pulse * tp.al);
+        tongue(i % 3, 2 + (a.tone === 'flaw' ? 2 : 0), r.x + (i + 0.5 + (hash(i * 3 + a.seed) - 0.5) * 0.6) * (r.w / cols), r.y + r.h + 2 - h / 2, w, h, lean, 0.26 * a.s * pulse * tp.al);
       }
       break;
     }
@@ -394,13 +406,13 @@ function ambient(a: Act, time: number): void {
       break;
     }
     case 'vortex': {
-      // Glow vertical estreito no eixo do cursor (em vez de blobs) + minúsculo núcleo na base.
-      const Hh = Math.min(r.h * 0.5, 170) * tp.h, by = r.y + r.h - 6;
+      // Glow vertical estreito no eixo do cursor ancorado no terço inferior + núcleo na base.
+      const Hh = Math.min(r.h * 0.34, 108) * tp.h, by = r.y + r.h - 6;
       const gr = g.createLinearGradient(0, by, 0, by - Hh);
-      gr.addColorStop(0, 'rgba(70,255,160,0.16)'); gr.addColorStop(1, 'rgba(31,122,84,0)');
+      gr.addColorStop(0, 'rgba(70,255,160,0.14)'); gr.addColorStop(1, 'rgba(31,122,84,0)');
       g.globalAlpha = a.s * tp.al; g.fillStyle = gr;
       g.fillRect(a.tx - 14, by - Hh, 28, Hh);
-      glow(1, a.tx, by, 36, 0.35 * a.s * tp.al);
+      glow(1, a.tx, by, 32, 0.3 * a.s * tp.al);
       break;
     }
     case 'surge': {
@@ -411,29 +423,34 @@ function ambient(a: Act, time: number): void {
       break;
     }
     case 'wisp': {
-      // Fios finos de espessura variável que se contorcem a partir do cursor; a inércia do ponteiro os inclina.
-      const lean = clamp(-a.vx * 0.12, -60, 60);
-      g.lineCap = 'butt';
-      const room = a.ty - (r.y - a.mt) - 6; // não deixa a ponta passar do recorte
-      for (let f = 0; f < 5; f++) {
-        const len = Math.min((140 + 90 * hash(f + a.seed)) * tp.h, room) * a.s;
+      // 4 fios contínuos sutis (1 path + gradiente por fio = ~8 strokes/frame) inclinados pela inércia do mouse.
+      const lean = clamp(-a.vx * 0.1, -48, 48);
+      const room = a.ty - (r.y - a.mt) - 6;
+      const SEG = 14;
+      for (let f = 0; f < 4; f++) {
+        const len = Math.min((78 + 32 * hash(f + a.seed)) * tp.h, room) * a.s;
         if (len < 8) continue;
-        const ph = f * 1.37 + a.seed, SEG = 16;
-        let ox = a.tx, oy = a.ty;
+        const ph = f * 1.57 + a.seed;
+        let lastX = a.tx, lastY = a.ty;
+        g.beginPath();
+        g.moveTo(a.tx, a.ty);
         for (let i = 1; i <= SEG; i++) {
           const kk = i / SEG;
-          const x = a.tx + Math.sin(kk * 4.6 + time * 1.9 * (0.7 + f * 0.15) + ph) * (20 + f * 8) * kk + (f - 2) * 6 * kk + lean * kk * kk;
+          const x = a.tx + Math.sin(kk * 4.4 + time * 1.8 * (0.75 + f * 0.14) + ph) * (15 + f * 6) * kk + (f - 1.5) * 5 * kk + lean * kk * kk;
           const y = a.ty - kk * len;
-          g.beginPath(); g.moveTo(ox, oy); g.lineTo(x, y);
-          g.strokeStyle = PAL[Math.min(N_ST - 1, 2 + Math.floor(kk * 6))];
-          const al = (1 - kk) * a.s;
-          g.globalAlpha = al * 0.2; g.lineWidth = 8 * (1 - kk) + 1; g.stroke();
-          g.globalAlpha = al * tp.al; g.lineWidth = 3.4 * (1 - kk) + 0.5; g.stroke();
-          ox = x; oy = y;
+          g.lineTo(x, y);
+          lastX = x; lastY = y;
         }
+        const gr = g.createLinearGradient(a.tx, a.ty, lastX, lastY);
+        gr.addColorStop(0, 'rgba(216,255,233,0.9)');
+        gr.addColorStop(0.28, 'rgba(70,255,160,0.8)');
+        gr.addColorStop(0.7, 'rgba(31,122,84,0.4)');
+        gr.addColorStop(1, 'rgba(10,61,39,0)');
+        g.strokeStyle = gr;
+        g.lineWidth = 5; g.globalAlpha = 0.16 * a.s; g.stroke();
+        g.lineWidth = 1.8; g.globalAlpha = 0.72 * tp.al * a.s; g.stroke();
       }
-      g.lineCap = 'round';
-      glow(2, a.tx, a.ty, 26, 0.2 * a.s);
+      glow(2, a.tx, a.ty, 22, 0.16 * a.s);
       break;
     }
     default: break; // ember: só partículas
@@ -500,6 +517,7 @@ function stepParticles(dt: number, time: number): void {
 }
 
 function drawParticles(a: Act): void {
+  if (a.n <= 0) return;
   for (let i = 0; i < POOL; i++) {
     const p = pool[i];
     if (!p.on || p.own !== a || p.ra < 0.01 || p.rh < 1) continue;
@@ -515,7 +533,8 @@ function drawParticles(a: Act): void {
 }
 
 /* ---------- Loop ---------- */
-function updateAct(a: Act, dt: number): boolean {
+// Passo 1 (somente leitura DOM): atualiza geometria e alvo sem escrever estilos inline.
+function readAct(a: Act, dt: number): boolean {
   if (a.off) { a.s -= dt * 2.2; if (a.s <= 0 && a.n <= 0) return false; if (a.s < 0) a.s = 0; } else a.s = Math.min(1, a.s + dt * 4);
   const b = a.reg.getBoundingClientRect();
   a.r.x = b.left; a.r.y = b.top; a.r.w = b.width; a.r.h = b.height;
@@ -528,8 +547,8 @@ function updateAct(a: Act, dt: number): boolean {
   a.vx += ((a.tx - ox) / Math.max(dt, 0.001) - a.vx) * 0.2;
   if (!a.off) {
     const be = a.reg === a.el ? b : a.el.getBoundingClientRect();
-    a.el.style.setProperty('--fx', (a.tx - be.left).toFixed(1) + 'px');
-    a.el.style.setProperty('--fy', (a.ty - be.top).toFixed(1) + 'px');
+    a.nextFx = a.tx - be.left;
+    a.nextFy = a.ty - be.top;
   }
   return true;
 }
@@ -578,9 +597,25 @@ function tick(now: number): void {
   g.setTransform(cdpr, 0, 0, cdpr, 0, 0);
   g.clearRect(0, 0, cw, ch);
   const time = now / 1000;
-  updateHoles();
+
+  // Passo 1 (só leituras DOM)
   for (const [el, a] of actives) {
-    if (!updateAct(a, dt)) { actives.delete(el); continue; }
+    if (!readAct(a, dt)) actives.delete(el);
+  }
+
+  // Passo 2 (só escritas DOM, evitando layout thrashing e writes redundantes)
+  for (const a of actives.values()) {
+    if (a.off) continue;
+    if (Math.abs(a.nextFx - a.lastFx) > 0.5 || Math.abs(a.nextFy - a.lastFy) > 0.5 || Number.isNaN(a.lastFx)) {
+      a.lastFx = a.nextFx;
+      a.lastFy = a.nextFy;
+      a.el.style.setProperty('--fx', a.nextFx.toFixed(1) + 'px');
+      a.el.style.setProperty('--fy', a.nextFy.toFixed(1) + 'px');
+    }
+  }
+
+  // Passo 3 (física e canvas)
+  for (const a of actives.values()) {
     if (a.r.y + a.r.h < -50 || a.r.y > ch + 50 || a.r.w < 1) continue;
     if (!a.off) { ambientPrep(a, time); emit(a, dt, time); }
   }
@@ -602,6 +637,7 @@ function start(): void {
   if (raf || document.hidden || rm.matches || !ensureCanvas() || !canvas) return;
   canvas.style.display = 'block';
   fit();
+  updateHoles();
   last = performance.now();
   raf = requestAnimationFrame(tick);
 }
@@ -615,16 +651,21 @@ function activate(el: HTMLElement): Act {
     const b = reg.getBoundingClientRect();
     const v = (el.dataset.flame as Variant) || 'torch';
     const t = el.dataset.tone as Tone;
-    const top = v === 'surge' || v === 'halo' ? 14 : Math.min(b.height * 0.5, 120);
+    const top = v === 'surge' || v === 'halo' ? 14 : Math.min(b.height * 0.28, 64);
+    const tx = clamp(px, b.left, b.right);
+    const ty = clamp(py, b.top, b.bottom);
+    const be = reg === el ? b : el.getBoundingClientRect();
+    const fx0 = tx - be.left;
+    const fy0 = ty - be.top;
     a = {
       el, reg, v, tone: t === 'praise' || t === 'flaw' ? t : 'neutral', ptr: false, foc: false, touch: false, touchTimer: 0, off: false,
-      s: 0, r: { x: b.left, y: b.top, w: b.width, h: b.height }, mt: top, tx: clamp(px, b.left, b.right), ty: clamp(py, b.top, b.bottom),
+      s: 0, r: { x: b.left, y: b.top, w: b.width, h: b.height }, mt: top, tx, ty,
       vx: 0, seed: rnd() * 10, acc: 0, acc2: 0, head: rnd() * 1000, fx: 0, fy: 0, n: 0,
+      lastFx: fx0, lastFy: fy0, nextFx: fx0, nextFy: fy0,
     };
     actives.set(el, a);
-    const be = el.getBoundingClientRect();
-    el.style.setProperty('--fx', (a.tx - be.left).toFixed(1) + 'px');
-    el.style.setProperty('--fy', (a.ty - be.top).toFixed(1) + 'px');
+    el.style.setProperty('--fx', fx0.toFixed(1) + 'px');
+    el.style.setProperty('--fy', fy0.toFixed(1) + 'px');
   }
   if (a.off) a.off = false;
   el.setAttribute('data-flame-on', '');
@@ -685,6 +726,14 @@ function reset(): void {
   if (canvas) canvas.style.display = 'none';
 }
 
+function onResizeDebounced(): void {
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => {
+    fit();
+    updateHoles();
+  }, 150);
+}
+
 export function initFlame(): void {
   if (inited || typeof document === 'undefined') return;
   inited = true;
@@ -695,6 +744,8 @@ export function initFlame(): void {
   document.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
   document.addEventListener('focusin', onFocusIn);
   document.addEventListener('focusout', onFocusOut);
+  window.addEventListener('resize', onResizeDebounced, { passive: true });
+  document.addEventListener('spoilers:change', () => requestAnimationFrame(updateHoles));
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); }); // aba oculta: para tudo
   rm.addEventListener('change', () => { if (rm.matches) reset(); });
 }

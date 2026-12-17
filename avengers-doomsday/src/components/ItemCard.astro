@@ -4,13 +4,26 @@ import '../styles/flame.css';
 import type { Item } from '../data/review';
 import Dual from './Dual.astro';
 import { asset } from '../lib/url';
-interface Props { item: Item; index: number }
-const { item, index } = Astro.props;
+
+interface Props { item: Item; index: number; actIndex?: number }
+const { item, index, actIndex = 5 } = Astro.props;
 const tags = { praise: 'PONTO FORTE', flaw: 'PONTO FRACO', neutral: 'CONTEXTO' } as const;
+
+// Artes oficiais 100% livres de spoilers mapeadas por ato para variar os recortes entre os cards.
+const artByAct: Record<number, string> = {
+  1: '/images/scenes/cena-01.webp',
+  2: '/images/scenes/cena-02.webp',
+  3: '/images/scenes/cena-03.webp',
+  4: '/images/hero/hero-doom.jpg',
+};
+const artUrl = asset(artByAct[actIndex] ?? '/images/hero/hero-vitral.jpg');
+const ax = (index * 37 + actIndex * 19) % 100;
+const ay = (index * 61 + actIndex * 23) % 100;
+
 // index é 0-based (o cartão mostra index + 1).
 const num = String(index + 1).padStart(2, '0');
 ---
-<article class="sc" data-item data-flame={item.flame} data-tone={item.tone} data-heavy={String(item.heavy)} style={`--art:url(${asset('/images/hero/hero-vitral.jpg')});--ax:${(index * 37) % 100}%;--ay:${(index * 61) % 100}%`}>
+<article class="sc" data-item data-flame={item.flame} data-tone={item.tone} data-heavy={String(item.heavy)} style={`--art:url(${artUrl});--ax:${ax}%;--ay:${ay}%`}>
   <span class="sc-art" aria-hidden="true"></span>
   <span class="sc-ghost" aria-hidden="true">{num}</span>
   <span class="sc-glow" aria-hidden="true"></span>
@@ -26,7 +39,19 @@ const num = String(index + 1).padStart(2, '0');
   </header>
   <h3 class="sc-title">{item.labelSafe ? <><span data-safe>{item.labelSafe}</span><span data-spoiler>{item.label}</span></> : item.label}</h3>
   <p class="sc-text"><Dual text={item.text} /></p>
-  <footer class="sc-scale" aria-hidden="true"><span>FRACO</span><span>NEUTRO</span><span>FORTE</span><i></i></footer>
+  <footer class="sc-scale" aria-hidden="true">
+    <span class="sc-scale__track">
+      <span class="sc-scale__seg sc-scale__seg--flaw"></span>
+      <span class="sc-scale__seg sc-scale__seg--neutral"></span>
+      <span class="sc-scale__seg sc-scale__seg--praise"></span>
+      <i class="sc-scale__needle"></i>
+    </span>
+    <span class="sc-scale__labels">
+      <span data-s="flaw">FRACO</span>
+      <span data-s="neutral">NEUTRO</span>
+      <span data-s="praise">FORTE</span>
+    </span>
+  </footer>
   {item.heavy && (
     <button type="button" class="sc-censor" data-spoiler-trigger aria-label="Contém spoiler. Ativar para revelar">
       <span class="sc-bar" style="width:100%"></span>
