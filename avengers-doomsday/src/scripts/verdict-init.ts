@@ -1,4 +1,4 @@
-// Veredito: contagem da nota, título mascarado, revelação da citação e "voltar ao início".
+// Veredito: contagem da nota, anel film leader, título mascarado, revelação da citação e "voltar ao início".
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -24,9 +24,26 @@ export function initVerdict(): void {
     mm?.revert();
     mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const scoreEl = root.querySelector<HTMLElement>('[data-verdict-score]');
+      const ring = root.querySelector<SVGElement>('[data-verdict-ring]');
       const num = root.querySelector<HTMLElement>('[data-verdict-num]');
       const head = root.querySelector<HTMLElement>('[data-verdict-lines]');
       const quote = root.querySelector<HTMLElement>('[data-verdict-quote]');
+
+      if (ring && scoreEl) {
+        gsap.fromTo(
+          ring,
+          { rotate: -25, opacity: 0 },
+          {
+            rotate: 0,
+            opacity: 1,
+            duration: 2.2,
+            ease: 'expo.out',
+            svgOrigin: '200 200',
+            scrollTrigger: { trigger: scoreEl, start: 'top 75%', once: true },
+          }
+        );
+      }
 
       if (num) {
         const final = parseFloat((num.dataset.final ?? '0').replace(',', '.'));
@@ -35,7 +52,7 @@ export function initVerdict(): void {
         num.textContent = decimals ? '0,0' : '0';
         gsap.to(proxy, {
           v: final, duration: 2, ease: 'power4.out',
-          scrollTrigger: { trigger: root.querySelector('[data-verdict-score]'), start: 'top 70%', once: true },
+          scrollTrigger: { trigger: scoreEl, start: 'top 70%', once: true },
           onUpdate: () => { num.textContent = proxy.v.toFixed(decimals).replace('.', ','); },
           onComplete: () => { num.textContent = num.dataset.final ?? ''; },
         });

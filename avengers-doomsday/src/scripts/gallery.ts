@@ -56,7 +56,25 @@ export function initGallery(): void {
       const cur = root.querySelector<HTMLElement>('[data-gallery-current]');
       const head = root.querySelector<HTMLElement>('.gallery__progress');
       const playhead = root.querySelector<HTMLElement>('[data-gallery-playhead]');
+      const ticks = gsap.utils.toArray<HTMLElement>('[data-gallery-tick]', root);
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+
+      // largura da régua e índice ativo em cache para evitar leituras/escritas de layout dentro do onUpdate
+      let headWidth = head?.clientWidth ?? 0;
+      const updateHeadWidth = () => { headWidth = head?.clientWidth ?? 0; };
+      ScrollTrigger.addEventListener('refresh', updateHeadWidth);
+
+      let lastIdx = -1;
+      const setActive = (idx: number) => {
+        if (idx === lastIdx) return;
+        lastIdx = idx;
+        if (cur) cur.textContent = String(idx + 1).padStart(2, '0');
+        ticks.forEach((t, i) => {
+          if (i === idx) t.setAttribute('data-active', '');
+          else t.removeAttribute('data-active');
+        });
+      };
+      setActive(0);
 
       // título com linhas mascaradas
       const title = root.querySelector<HTMLElement>('[data-split-lines]');
@@ -82,8 +100,9 @@ export function initGallery(): void {
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => {
-            if (cur) cur.textContent = String(Math.round(self.progress * (figures.length - 1)) + 1).padStart(2, '0');
-            if (setX && head) setX(self.progress * head.clientWidth);
+            const idx = Math.round(self.progress * (figures.length - 1));
+            if (idx !== lastIdx) setActive(idx);
+            if (setX) setX(self.progress * headWidth);
             skewTo(gsap.utils.clamp(-4, 4, self.getVelocity() / -400));
           },
         },
@@ -106,10 +125,13 @@ export function initGallery(): void {
         }
       });
 
-      return () => { ScrollTrigger.removeEventListener('scrollEnd', onEnd); gsap.set(figures, { clearProps: 'skewX' }); };
+      return () => {
+        ScrollTrigger.removeEventListener('scrollEnd', onEnd);
+        ScrollTrigger.removeEventListener('refresh', updateHeadWidth);
+        gsap.set(figures, { clearProps: 'skewX' });
+        ticks.forEach((t) => t.removeAttribute('data-active'));
+      };
     });
-
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } catch (e) {
     console.error('[gallery]', e);
   }
