@@ -52,3 +52,17 @@ Dark editorial: grafite/obsidiana, aço escovado, verde-esmeralda sóbrio (`--co
 
 ## Verificação
 Cada subagente roda `npx astro build --outDir dist-<seu-módulo>` e apaga o diretório depois. Erros em arquivos que não são seus: reporte e não corrija.
+
+## Contrato adicional (eventos, helpers, delegação)
+- **Caminhos de imagem**: sempre `import { asset } from '../lib/url'` e `asset('/images/...')`. Nunca `/images/...` cru (quebra no GitHub Pages com base). Em `.ts` de browser, use a mesma função (`src/lib/url.ts`).
+- **Eventos em `document`**:
+  - `spoilers:change` `{ detail: { on: boolean } }` (disparado por `spoilers.ts`).
+  - `scroll:lock` `{ detail: { locked: boolean } }`: `scroll.ts` para/retoma o Lenis (usado pelo modal).
+  - `scroll:to` `{ detail: { target: number | string | HTMLElement, immediate?: boolean } }`: `scroll.ts` chama `lenis.scrollTo`; sem Lenis usa `window.scrollTo`.
+- **Gatilhos delegados** (um único listener em `document`, nada de listener por elemento):
+  - `[data-spoiler-trigger]`: clique pede para ativar os spoilers (abre o modal). Quem trata: `spoilers.ts`.
+  - `[data-flame]`: qualquer elemento com esse atributo ganha o fogo verde no hover/foco (variantes `torch|ember|surge|halo|vortex|wisp`). Quem trata: `flame.ts`. Cards `ItemCard` e frames da galeria usam isso.
+  - `[data-magnetic]`: botão magnético leve. Quem trata: `cursor.ts`.
+  - `[data-cursor="texto"]`: o cursor mostra esse rótulo ao passar. Quem trata: `cursor.ts`.
+- **Arquivos extras**: cada módulo pode criar arquivos novos desde que usem o prefixo/pasta do próprio módulo (ex.: `scripts/chrome-*.ts`, `components/act/*.astro`, `scripts/shaders/*`). Nunca crie arquivo com o nome de um arquivo de outro módulo.
+- **Fontes**: já importadas em `Base.astro`. Archivo tem eixo largura: `font-stretch: 62%..125%` + `font-weight` (use `font-variation-settings` se precisar). Instrument Serif só tem peso 400 (normal e italic).
