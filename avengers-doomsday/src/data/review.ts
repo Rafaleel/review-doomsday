@@ -341,8 +341,8 @@ export interface Scene {
 }
 
 export const scenes: Scene[] = [
-  { id: 'cena-01', title: 'A incursão', caption: { safe: 'O início de tudo: planetas à beira da colisão.', spoiler: 'Homem-Aranha, Wolverine e Deadpool no meio da incursão.' }, spoilerOnly: false, src: '/images/scenes/cena-01.svg', flame: 'surge' },
-  { id: 'cena-02', title: 'Doom', caption: { safe: 'O Doutor Destino, o centro do filme.', spoiler: 'O Doutor Destino, que fingiu ser amigo para trair.' }, spoilerOnly: false, src: '/images/scenes/cena-02.svg', flame: 'torch' },
+  { id: 'cena-01', title: 'A incursão', caption: { safe: 'Os heróis reunidos diante da ameaça das incursões.', spoiler: 'Os heróis reunidos diante da ameaça das incursões.' }, spoilerOnly: false, src: '/images/scenes/cena-01.webp', flame: 'surge' },
+  { id: 'cena-02', title: 'Doom', caption: { safe: 'O Doutor Destino, o centro do filme.', spoiler: 'O Doutor Destino, que fingiu ser amigo para trair.' }, spoilerOnly: false, src: '/images/scenes/cena-02.webp', flame: 'torch' },
   { id: 'cena-03', title: 'O capitão', caption: { safe: 'Cena oculta.', spoiler: 'O Ciclope tira os óculos e aniquila os robôs.' }, spoilerOnly: true, src: '/images/scenes/cena-03.svg', flame: 'vortex' },
   { id: 'cena-04', title: 'O peso', caption: { safe: 'Cena oculta.', spoiler: 'Magneto e o peso de dois mundos destruídos.' }, spoilerOnly: true, src: '/images/scenes/cena-04.svg', flame: 'halo' },
   { id: 'cena-05', title: 'Coreografia', caption: { safe: 'Cena oculta.', spoiler: 'Shang-Chi contra Gambit.' }, spoilerOnly: true, src: '/images/scenes/cena-05.svg', flame: 'ember' },
