@@ -29,6 +29,7 @@ export function initHero(): void {
   const tcEl = $('[data-hero-tc]');
   const lineUp = $('[data-hero-line="up"]');
   const lineDown = $('[data-hero-line="down"]');
+  const scan = $('[data-hero-scan]');
   const bars = gsap.utils.toArray<HTMLElement>('[data-hero-bar]', hero);
   const items = gsap.utils.toArray<HTMLElement>('[data-hero-item]', hero);
   const depthLayers = gsap.utils.toArray<HTMLElement>('[data-depth]', hero);
@@ -38,11 +39,13 @@ export function initHero(): void {
     if (!motion) return; // reduced-motion: conteúdo final estático, sem relógio
 
     /* --- estado inicial (só JS) --- */
-    const splits = gsap.utils
-      .toArray<HTMLElement>('[data-split-lines]', hero)
-      .map((el) => SplitText.create(el, { type: 'lines', mask: 'lines' }));
-    const lines = splits.flatMap((s) => s.lines as HTMLElement[]);
-    gsap.set(lines, { yPercent: 110 });
+    const [preSplit, mainSplit] = gsap.utils
+      .toArray<HTMLElement>('[data-split-chars]', hero)
+      .map((el) => SplitText.create(el, { type: 'chars' }));
+    const preChars = (preSplit?.chars ?? []) as HTMLElement[];
+    const mainChars = (mainSplit?.chars ?? []) as HTMLElement[];
+    gsap.set(preChars, { yPercent: 130, opacity: 0 });
+    gsap.set(mainChars, { yPercent: 60, rotateX: -80, transformPerspective: 900, transformOrigin: '50% 100%', opacity: 0, filter: 'blur(14px)' });
     if (clip) gsap.set(clip, { clipPath: 'inset(50% 0% 50% 0%)' });
     if (img) gsap.set(img, { scale: 1.25 });
     gsap.set(bars, { scaleY: 1 });
@@ -54,7 +57,10 @@ export function initHero(): void {
       .to(bars, { scaleY: 0.18, duration: 1.6, ease: 'expo.inOut' }, 0)
       .to(clip ?? [], { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.out' }, 0.5)
       .to(img ?? [], { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.5)
-      .to(lines, { yPercent: 0, duration: 1.4, stagger: 0.12, ease: 'expo.out' }, 1.0)
+      .to(preChars, { yPercent: 0, opacity: 1, duration: 1, stagger: { each: 0.05, from: 'edges' }, ease: 'expo.out' }, 1.0)
+      .to(mainChars, { yPercent: 0, rotateX: 0, opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: { each: 0.07, from: 'center' }, ease: 'expo.out' }, 1.1)
+      .fromTo(scan ?? [], { xPercent: -120, opacity: 1 }, { xPercent: 420, duration: 2, ease: 'power2.inOut' }, 1.2)
+      .to(mainChars, { keyframes: { opacity: [1, 0.5, 1, 0.8, 1], easeEach: 'none' }, duration: 0.6, stagger: { each: 0.04, from: 'random' } }, 2.8)
       .to(items, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power4.out' }, 1.7);
 
     // Espera as fontes (o layout do título depende delas), com teto para não travar a entrada.

@@ -16,12 +16,13 @@ const [first, second] = meta.title.split(':').map((s) => s.trim());
           <img
             class="hero__img"
             data-hero-img
-            src={asset('/images/hero/hero-doom.jpg')}
-            alt="Arte promocional: o Doutor Destino de costas, de capa verde, diante de uma tapeçaria e duas tochas."
+            src={asset('/images/hero/hero-vitral.jpg')}
+            alt="Arte promocional: o logotipo dos Vingadores em vitral, com luz verde atrás."
             decoding="async"
             fetchpriority="high"
           />
           <div class="hero__tint" aria-hidden="true"></div>
+          <i class="hero__scan" data-hero-scan aria-hidden="true"></i>
         </div>
         <i class="hero__mark hero__mark--tl" aria-hidden="true"></i>
         <i class="hero__mark hero__mark--tr" aria-hidden="true"></i>
@@ -33,8 +34,9 @@ const [first, second] = meta.title.split(':').map((s) => s.trim());
     <div class="hero__vignette" data-hero-vignette aria-hidden="true"></div>
 
     <h1 class="hero__title">
-      <span class="hero__line" data-hero-line="up"><span class="hero__word" data-split-lines>{first}<i class="hero__colon">:</i></span></span>
-      <span class="hero__line" data-hero-line="down"><span class="hero__word" data-split-lines>{second}</span></span>
+      <span class="hero__line" data-hero-line="up"><span class="hero__word hero__word--pre" data-split-chars>{first}</span></span>
+      <span class="sr-only">: </span>
+      <span class="hero__line" data-hero-line="down"><span class="hero__word hero__word--main" data-split-chars>{second}</span></span>
     </h1>
 
     <div class="hero__bar hero__bar--top" data-hero-bar="top" aria-hidden="true"></div>

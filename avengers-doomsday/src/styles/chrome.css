@@ -88,10 +88,9 @@
 .cursor[data-state="label"] .cursor__disc { transform: scale(2.1); background-color: rgb(232 236 233 / 0.94); border-color: transparent; }
 .cursor[data-state="label"] .cursor__label { opacity: 1; }
 
-/* Cursor nativo some só onde o customizado está ativo; campos de texto mantêm o nativo. */
-html.has-cursor a, html.has-cursor label, html.has-cursor summary, html.has-cursor [role="button"], html.has-cursor button, html.has-cursor [data-flame],
-html.has-cursor [data-magnetic], html.has-cursor [data-cursor] { cursor: none; }
-html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: auto; }
+/* Cursor nativo oculto em toda a página enquanto o customizado está ativo; campos de texto mantêm o nativo. */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .cursor, .cursor-dot { display: none; }

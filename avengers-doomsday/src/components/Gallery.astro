@@ -14,14 +14,15 @@ const tc = (i: number) => `0${Math.floor((i * 20 + 14) / 60)}:${pad((i * 20 + 14
     <header class="gallery__head">
       <p class="gallery__kicker" data-act-code>GALERIA // CENAS</p>
       <h2 id="gallery-title" class="gallery__title" data-split-lines>Quadro a quadro</h2>
-      <p class="gallery__sub">Sete frames, um só tratamento de cor. Alguns só aparecem com os spoilers ligados.</p>
+      <p class="gallery__sub">Sete frames oficiais, um só tratamento de cor. Alguns só aparecem com os spoilers ligados.</p>
       <p class="gallery__count" aria-hidden="true"><span data-gallery-current>01</span> / {total}</p>
     </header>
 
     <ul class="gallery__track" data-gallery-track>
       {scenes.map((s, i) => {
         const hidden = s.spoilerOnly;
-        const alt = `Frame provisório da cena "${s.title}", proporção 2.39:1.`;
+        const alt = `Cena "${s.title}": ${s.caption.spoiler}`;
+        const pos = s.pos ?? "50% 50%";
         return (
           <li class="gallery__item">
             <figure class="scene" data-scene data-flame={s.flame} data-cursor="VER" data-censored={hidden ? 'true' : undefined}>
@@ -32,9 +33,9 @@ const tc = (i: number) => `0${Math.floor((i * 20 + 14) / 60)}:${pad((i * 20 + 14
                 <span class="scene__reg scene__reg--br" aria-hidden="true"></span>
                 <div class="scene__media">
                   {hidden ? (
-                    <img class="scene__img" data-src={asset(s.src)} data-alt={alt} alt="Cena oculta" aria-hidden="true" width="2390" height="1000" decoding="async" />
+                    <img class="scene__img" data-src={asset(s.src)} data-alt={alt} alt="Cena oculta" aria-hidden="true" style={`object-position:${pos}`} width="1560" height="876" decoding="async" />
                   ) : (
-                    <img class="scene__img" src={asset(s.src)} alt={alt} width="2390" height="1000" decoding="async" loading="lazy" />
+                    <img class="scene__img" src={asset(s.src)} alt={alt} style={`object-position:${pos}`} width="1560" height="876" decoding="async" loading="lazy" />
                   )}
                 </div>
                 {hidden && (
