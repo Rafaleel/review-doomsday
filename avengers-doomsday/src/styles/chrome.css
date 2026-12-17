@@ -4,9 +4,11 @@
 .progress {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
   display: flex; align-items: flex-end; gap: 1.25rem;
-  padding: 0 clamp(1rem, 3vw, 2.5rem) 0.9rem;
+  padding: 1.8rem clamp(1rem, 3vw, 2.5rem) 0.9rem;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 82%, transparent) 48%, color-mix(in srgb, var(--bg) 96%, transparent) 100%);
   pointer-events: none;
   font-family: var(--font-mono);
+  contain: layout style;
 }
 .progress__rail { position: relative; flex: 1; height: 1.9rem; }
 .progress__track {
@@ -14,13 +16,15 @@
   background: var(--hair);
 }
 .progress__fill {
-  position: absolute; inset: 0; background: var(--color-doom);
+  position: absolute; inset: 0; background: var(--color-praise-hi); opacity: 0.78;
+  box-shadow: 0 0 6px rgb(31 122 84 / 0.45);
   transform-origin: 0 50%; transform: scaleX(0);
 }
 .progress__head { position: absolute; left: 0; bottom: 0; width: 0; height: 0; }
 .progress__head span {
   position: absolute; left: -4px; bottom: 0; width: 8px; height: 14px;
-  background: var(--color-doom);
+  background: var(--color-praise-hi);
+  box-shadow: 0 0 8px rgb(31 122 84 / 0.45);
   clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
 }
 .progress__head::after {
@@ -48,7 +52,7 @@
   pointer-events: none;
 }
 .progress__mark a:hover, .progress__mark a:focus-visible, .progress__mark[data-active] a { color: var(--fg); }
-.progress__mark[data-active] .progress__tick { background: var(--color-doom); opacity: 1; height: 11px; }
+.progress__mark[data-active] .progress__tick { background: var(--color-praise-hi); box-shadow: 0 0 8px rgb(95 219 167 / 0.5); opacity: 1; height: 11px; }
 .progress__mark a:hover::after, .progress__mark a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .progress__mark a:focus-visible { outline: 1px solid var(--color-doom); }
 
@@ -59,7 +63,7 @@
 
 @media (max-width: 767px) {
   /* Mobile: linha fina no topo, sem rótulos nem timecode. */
-  .progress { bottom: auto; top: 0; padding: 0; }
+  .progress { bottom: auto; top: 0; padding: 0; background: none; }
   .progress__rail { height: 2px; }
   .progress__track { height: 2px; bottom: 0; }
   .progress__head, .progress__marks, .progress__tc { display: none; }

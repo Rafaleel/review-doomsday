@@ -61,38 +61,22 @@ function lock(locked: boolean): void {
   }
 }
 
-/* ---------- Atmosphere morphing (--bg / --glow) ---------- */
-const hex = (h: string): [number, number, number] => {
-  const n = parseInt(h.replace('#', '').padEnd(6, '0').slice(0, 6), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+/* ---------- Atmosfera (--bg / --glow) ---------- */
+const current = { bg: '', glow: '' };
 
-let morph: gsap.core.Tween | null = null;
-const current = { bg: '#06090a', glow: '#1f7a54' };
-
-function morphTo(bg: string, glow: string): void {
+function setAtmosphere(bg: string, glow: string): void {
+  if (current.bg === bg && current.glow === glow) return;
+  current.bg = bg;
+  current.glow = glow;
   const root = document.documentElement;
-  const from = { bg: hex(current.bg), glow: hex(current.glow) };
-  const to = { bg: hex(bg), glow: hex(glow) };
-  const p = { t: 0 };
-  morph?.kill();
-  morph = gsap.to(p, {
-    t: 1,
-    duration: reduced ? 0 : 1.4,
-    ease: 'power2.out',
-    onUpdate() {
-      // Grava hex (não rgb) para o WebGL ler um formato estável.
-      current.bg = toHex(from.bg.map((v, i) => v + (to.bg[i] - v) * p.t));
-      current.glow = toHex(from.glow.map((v, i) => v + (to.glow[i] - v) * p.t));
-      root.style.setProperty('--bg', current.bg);
-      root.style.setProperty('--glow', current.glow);
-    },
-  });
+  root.style.setProperty('--bg', bg);
+  root.style.setProperty('--glow', glow);
+  document.dispatchEvent(new CustomEvent('atmosphere:target', { detail: { bg, glow } }));
 }
 
 function setupAtmosphere(): void {
-  document.querySelectorAll<HTMLElement>('[data-section]').forEach((el) => {
+  const sections = document.querySelectorAll<HTMLElement>('[data-section]');
+  sections.forEach((el) => {
     const { bg, glow } = el.dataset;
     if (!bg || !glow) return;
     ScrollTrigger.create({
@@ -102,14 +86,18 @@ function setupAtmosphere(): void {
       // Prioridade menor: mede depois do pin do hero (senão as posições ficam sem o espaçador).
       refreshPriority: -1,
       invalidateOnRefresh: true,
-      onToggle: (self) => { if (self.isActive) morphTo(bg, glow); },
+      onToggle: (self) => { if (self.isActive) setAtmosphere(bg, glow); },
     });
   });
+
+  const first = sections[0];
+  setAtmosphere(first?.dataset.bg ?? '#06090a', first?.dataset.glow ?? '#0f5a3c');
 }
 
 /* ---------- Velocity skew ---------- */
 export function setupVelocitySkew(selector = '[data-skew]'): void {
   let els: HTMLElement[] = [];
+  let activeSkew = false;
   const setters = new WeakMap<HTMLElement, (v: number) => unknown>();
   const collect = () => { els = gsap.utils.toArray<HTMLElement>(selector); };
   const apply = (v: number) => {
@@ -119,7 +107,11 @@ export function setupVelocitySkew(selector = '[data-skew]'): void {
       set(v);
     });
   };
-  const idle = gsap.delayedCall(0.12, () => apply(0)).pause();
+  const idle = gsap.delayedCall(0.12, () => {
+    if (!activeSkew) return;
+    activeSkew = false;
+    apply(0);
+  }).pause();
   collect();
   ScrollTrigger.addEventListener('refresh', collect);
   ScrollTrigger.create({
@@ -127,7 +119,18 @@ export function setupVelocitySkew(selector = '[data-skew]'): void {
     end: 'max',
     onUpdate: (self) => {
       if (reduced || !els.length) return;
-      apply(gsap.utils.clamp(-3, 3, -self.getVelocity() / 450));
+      const vel = self.getVelocity();
+      const raw = Math.abs(vel) <= 10 ? 0 : gsap.utils.clamp(-3, 3, -vel / 450);
+      const targetSkew = Math.abs(raw) < 0.02 ? 0 : Math.round(raw * 100) / 100;
+      if (targetSkew === 0) {
+        if (!activeSkew) return;
+        activeSkew = false;
+        idle.pause();
+        apply(0);
+        return;
+      }
+      activeSkew = true;
+      apply(targetSkew);
       idle.restart(true);
     },
   });

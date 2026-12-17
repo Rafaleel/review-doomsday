@@ -45,7 +45,7 @@ export function initHero(): void {
     const preChars = (preSplit?.chars ?? []) as HTMLElement[];
     const mainChars = (mainSplit?.chars ?? []) as HTMLElement[];
     gsap.set(preChars, { yPercent: 130, opacity: 0 });
-    gsap.set(mainChars, { yPercent: 60, rotateX: -80, transformPerspective: 900, transformOrigin: '50% 100%', opacity: 0, filter: 'blur(14px)' });
+    gsap.set(mainChars, { yPercent: 68, scale: 0.92, rotateX: -76, transformPerspective: 900, transformOrigin: '50% 100%', opacity: 0 });
     if (clip) gsap.set(clip, { clipPath: 'inset(50% 0% 50% 0%)' });
     if (img) gsap.set(img, { scale: 1.25 });
     gsap.set(bars, { scaleY: 1 });
@@ -58,7 +58,7 @@ export function initHero(): void {
       .to(clip ?? [], { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.out' }, 0.5)
       .to(img ?? [], { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.5)
       .to(preChars, { yPercent: 0, opacity: 1, duration: 1, stagger: { each: 0.05, from: 'edges' }, ease: 'expo.out' }, 1.0)
-      .to(mainChars, { yPercent: 0, rotateX: 0, opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: { each: 0.07, from: 'center' }, ease: 'expo.out' }, 1.1)
+      .to(mainChars, { yPercent: 0, scale: 1, rotateX: 0, opacity: 1, duration: 1.45, stagger: { each: 0.065, from: 'center' }, ease: 'expo.out' }, 1.1)
       .fromTo(scan ?? [], { xPercent: -120, opacity: 1 }, { xPercent: 420, duration: 2, ease: 'power2.inOut' }, 1.2)
       .to(mainChars, { keyframes: { opacity: [1, 0.5, 1, 0.8, 1], easeEach: 'none' }, duration: 0.6, stagger: { each: 0.04, from: 'random' } }, 2.8)
       .to(items, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power4.out' }, 1.7);
@@ -67,7 +67,7 @@ export function initHero(): void {
     let dead = false;
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
       if (dead) return;
-      ScrollTrigger.refresh();
+      // Refresh único de ScrollTrigger é centralizado em scroll.ts.
       intro.play();
     });
 
@@ -114,5 +114,5 @@ export function initHero(): void {
     };
   });
 
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
 }
