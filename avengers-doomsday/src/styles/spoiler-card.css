@@ -37,3 +37,20 @@
 .sc-stamp { margin-top: 4px; font: 500 10px/1.4 var(--font-mono); letter-spacing: 0.16em; color: var(--color-brushed); transition: color 0.3s; }
 .sc-censor:hover .sc-stamp, .sc-censor:focus-visible .sc-stamp { color: var(--color-bone); }
 html[data-spoilers="on"] .sc-censor { display: none; }
+
+/* Camada visual: recorte da arte em vitral (diferente em cada card), numeral fantasma e régua de tom. */
+.sc > .sc-art, .sc > .sc-ghost { position: absolute; z-index: 0; pointer-events: none; }
+.sc-art {
+  inset: 0; background-image: var(--art); background-size: 240% auto; background-position: var(--ax) var(--ay); opacity: 0.38;
+  filter: saturate(0.8); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 62%); mask-image: linear-gradient(180deg, #000 0%, transparent 62%);
+  transition: opacity 0.5s;
+}
+.sc:hover .sc-art { opacity: 0.55; }
+.sc-ghost { right: 14px; bottom: -0.18em; font: italic 400 clamp(5.5rem, 12vw, 9rem)/1 var(--font-serif); color: var(--fg); opacity: 0.05; letter-spacing: -0.04em; }
+.sc-scale { position: relative; margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; font: 500 9px/1 var(--font-mono); letter-spacing: 0.18em; color: var(--color-brushed); }
+.sc-scale::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--hair); }
+.sc-scale i { position: absolute; top: 1px; left: 0; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--color-doom); box-shadow: 0 0 10px rgb(31 122 84 / 0.8); }
+.sc[data-tone="flaw"] .sc-scale i { left: 0; background: var(--color-brushed); box-shadow: none; }
+.sc[data-tone="neutral"] .sc-scale i { left: 50%; }
+.sc[data-tone="praise"] .sc-scale i { left: 100%; }
+.sc[data-tone="flaw"] .sc-scale span:first-child, .sc[data-tone="neutral"] .sc-scale span:nth-child(2), .sc[data-tone="praise"] .sc-scale span:nth-child(3) { color: var(--fg); }

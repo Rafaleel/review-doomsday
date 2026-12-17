@@ -1,9 +1,16 @@
 ---
-// Placa abstrata (imagem provisória, decorativa).
+// Placa decorativa com imagem oficial (recorte e foco por ato).
 import { asset } from '../../lib/url';
 interface Props { n: number; class?: string; skew?: boolean }
 const { n, class: cls = '', skew = false } = Astro.props;
+const art: Record<number, { src: string; pos: string }> = {
+  1: { src: '/images/scenes/cena-01.webp', pos: '48% 50%' },
+  2: { src: '/images/scenes/cena-02.webp', pos: '50% 22%' },
+  4: { src: '/images/hero/hero-doom.jpg', pos: '66% 50%' },
+  5: { src: '/images/acts/vitral-doom.jpg', pos: '50% 28%' },
+};
+const a = art[n] ?? art[1];
 ---
 <figure class={`plate ${cls}`} aria-hidden="true">
-  <img src={asset(`/images/acts/act-${n}.svg`)} alt="" width="1600" height="1000" loading="lazy" decoding="async" data-skew={skew ? '' : undefined} />
+  <img src={asset(a.src)} alt="" style={`object-position:${a.pos}`} width="1560" height="876" loading="lazy" decoding="async" data-skew={skew ? '' : undefined} />
 </figure>

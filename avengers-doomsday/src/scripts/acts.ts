@@ -136,10 +136,18 @@ export function initActs(): void {
             .fromTo(panel, { opacity: 1, clipPath: 'polygon(0% 0%, 0% 0%, -20% 100%, -20% 100%)' }, { clipPath: 'polygon(0% 0%, 120% 0%, 100% 100%, 0% 100%)', ease: 'power3.inOut', duration: 1 })
             .to(panel, { clipPath: 'polygon(120% 0%, 120% 0%, 100% 100%, 100% 100%)', ease: 'power3.inOut', duration: 1 });
         } else if (flash) {
+          if (panel) {
+            gsap.timeline({ scrollTrigger: st(cut, { start: 'top 85%', end: 'bottom 15%', scrub: true }) })
+              .fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' })
+              .to(panel, { opacity: 0, duration: 0.7, ease: 'power2.in' }, 0.5);
+          }
           gsap.timeline({ scrollTrigger: st(cut, { start: 'top 65%', end: 'bottom 35%', scrub: true }) })
             .fromTo(flash, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'none' })
             .to(flash, { opacity: 0, duration: 0.5, ease: 'power4.out' });
         }
+        // Parallax da imagem dentro da faixa.
+        const im = cut.querySelector('.act-cut__img');
+        if (im) gsap.fromTo(im, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: st(cut, { start: 'top bottom', end: 'bottom top', scrub: true }) });
       });
     }, root);
 

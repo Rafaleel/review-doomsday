@@ -3,13 +3,16 @@ import '../styles/spoiler-card.css';
 import '../styles/flame.css';
 import type { Item } from '../data/review';
 import Dual from './Dual.astro';
+import { asset } from '../lib/url';
 interface Props { item: Item; index: number }
 const { item, index } = Astro.props;
 const tags = { praise: 'PONTO FORTE', flaw: 'PONTO FRACO', neutral: 'CONTEXTO' } as const;
 // index é 0-based (o cartão mostra index + 1).
 const num = String(index + 1).padStart(2, '0');
 ---
-<article class="sc" data-item data-flame={item.flame} data-tone={item.tone} data-heavy={String(item.heavy)}>
+<article class="sc" data-item data-flame={item.flame} data-tone={item.tone} data-heavy={String(item.heavy)} style={`--art:url(${asset('/images/hero/hero-vitral.jpg')});--ax:${(index * 37) % 100}%;--ay:${(index * 61) % 100}%`}>
+  <span class="sc-art" aria-hidden="true"></span>
+  <span class="sc-ghost" aria-hidden="true">{num}</span>
   <span class="sc-glow" aria-hidden="true"></span>
   <span class="sc-ring" aria-hidden="true"><i></i></span>
   <span class="sc-edge" aria-hidden="true"></span>
@@ -23,6 +26,7 @@ const num = String(index + 1).padStart(2, '0');
   </header>
   <h3 class="sc-title">{item.labelSafe ? <><span data-safe>{item.labelSafe}</span><span data-spoiler>{item.label}</span></> : item.label}</h3>
   <p class="sc-text"><Dual text={item.text} /></p>
+  <footer class="sc-scale" aria-hidden="true"><span>FRACO</span><span>NEUTRO</span><span>FORTE</span><i></i></footer>
   {item.heavy && (
     <button type="button" class="sc-censor" data-spoiler-trigger aria-label="Contém spoiler. Ativar para revelar">
       <span class="sc-bar" style="width:100%"></span>
