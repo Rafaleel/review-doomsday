@@ -1,0 +1,7 @@
+---
+import type { Item } from '../data/review';
+import Dual from './Dual.astro';
+interface Props { item: Item; index: number }
+const { item } = Astro.props;
+---
+<article data-item data-flame={item.flame} data-tone={item.tone}><h3>{item.label}</h3><p><Dual text={item.text} /></p></article>

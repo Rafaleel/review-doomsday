@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #06090a;
+  --color-graphite: #0e1415;
+  --color-steel: #26302f;
+  --color-brushed: #8b9896;
+  --color-bone: #e8ece9;
+  --color-doom: #1f7a54;
+  --color-doom-glow: #46ffa0;
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Variáveis vivas: o módulo de scroll interpola --bg/--glow conforme o ato ativo; o fundo WebGL lê --glow. */
+:root {
+  --bg: #06090a;
+  --glow: #1f7a54;
+  --fg: #e8ece9;
+  --hair: rgb(232 236 233 / 0.14);
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+body { margin: 0; min-height: 100svh; background: transparent; overflow-x: clip; }
+::selection { background: var(--color-doom-glow); color: #02130b; }
+
+/* Spoilers: dois textos no DOM, o estado em <html data-spoilers> decide qual aparece. */
+html[data-spoilers="off"] [data-spoiler] { display: none !important; }
+html[data-spoilers="on"] [data-safe] { display: none !important; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

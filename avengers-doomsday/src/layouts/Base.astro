@@ -1,0 +1,24 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { meta } from '../data/review';
+---
+<!doctype html>
+<html lang="pt-BR" data-spoilers="off">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title} — Review</title>
+    <meta name="description" content="Review de Avengers: Doomsday, em versão sem spoilers e com spoilers." />
+    <meta name="theme-color" content="#06090a" />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

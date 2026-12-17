@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Atmosphere from '../components/Atmosphere.astro';
+import Progress from '../components/Progress.astro';
+import SpoilerSwitch from '../components/SpoilerSwitch.astro';
+import SpoilerModal from '../components/SpoilerModal.astro';
+import Hero from '../components/Hero.astro';
+import Acts from '../components/Acts.astro';
+import Gallery from '../components/Gallery.astro';
+import Verdict from '../components/Verdict.astro';
+---
+<Base>
+  <Atmosphere />
+  <Progress />
+  <SpoilerSwitch />
+  <SpoilerModal />
+  <main id="content">
+    <Hero />
+    <Acts />
+    <Gallery />
+    <Verdict />
+  </main>
+</Base>

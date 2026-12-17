@@ -1,0 +1,6 @@
+---
+// Renderiza as duas versões do texto. O CSS global esconde uma delas conforme html[data-spoilers].
+interface Props { text: { safe: string; spoiler: string } }
+const { text } = Astro.props;
+---
+<span data-safe>{text.safe}</span><span data-spoiler>{text.spoiler}</span>

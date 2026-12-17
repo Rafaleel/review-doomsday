@@ -1,0 +1,11 @@
+---
+import { acts } from '../data/review';
+import ItemCard from './ItemCard.astro';
+import Dual from './Dual.astro';
+---
+{acts.map((a) => (
+  <section data-section={a.id} data-bg={a.bg} data-glow={a.glow}>
+    <h2>{a.code} — {a.title}</h2><p><Dual text={a.lead} /></p>
+    {a.items.map((it, i) => <ItemCard item={it} index={i} />)}
+  </section>
+))}
