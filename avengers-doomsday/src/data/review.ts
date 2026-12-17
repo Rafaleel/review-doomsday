@@ -339,13 +339,13 @@ export interface Scene {
 }
 
 export const scenes: Scene[] = [
-  { id: 'sc-incursao', title: 'A incursão', caption: { safe: 'O início de tudo: planetas à beira da colisão.', spoiler: 'Homem-Aranha, Wolverine e Deadpool no meio da incursão.' }, spoilerOnly: false, src: '/images/scenes/sc-incursao.svg', flame: 'surge' },
-  { id: 'sc-doom', title: 'Doom', caption: { safe: 'O Doutor Destino, o centro do filme.', spoiler: 'O Doutor Destino, que fingiu ser amigo para trair.' }, spoilerOnly: false, src: '/images/scenes/sc-doom.svg', flame: 'torch' },
-  { id: 'sc-capitao', title: 'O capitão', caption: { safe: 'Cena oculta.', spoiler: 'O Ciclope tira os óculos e aniquila os robôs.' }, spoilerOnly: true, src: '/images/scenes/sc-capitao.svg', flame: 'vortex' },
-  { id: 'sc-peso', title: 'O peso', caption: { safe: 'Cena oculta.', spoiler: 'Magneto e o peso de dois mundos destruídos.' }, spoilerOnly: true, src: '/images/scenes/sc-peso.svg', flame: 'halo' },
-  { id: 'sc-coreografia', title: 'Coreografia', caption: { safe: 'Cena oculta.', spoiler: 'Shang-Chi contra Gambit.' }, spoilerOnly: true, src: '/images/scenes/sc-coreografia.svg', flame: 'ember' },
-  { id: 'sc-trovao', title: 'O trovão', caption: { safe: 'Cena oculta.', spoiler: 'Thor contra o Doutor Destino, a luta final.' }, spoilerOnly: true, src: '/images/scenes/sc-trovao.svg', flame: 'surge' },
-  { id: 'sc-despedida', title: 'A despedida', caption: { safe: 'Cena oculta.', spoiler: 'A despedida do Homem-Formiga e da filha.' }, spoilerOnly: true, src: '/images/scenes/sc-despedida.svg', flame: 'wisp' },
+  { id: 'cena-01', title: 'A incursão', caption: { safe: 'O início de tudo: planetas à beira da colisão.', spoiler: 'Homem-Aranha, Wolverine e Deadpool no meio da incursão.' }, spoilerOnly: false, src: '/images/scenes/cena-01.svg', flame: 'surge' },
+  { id: 'cena-02', title: 'Doom', caption: { safe: 'O Doutor Destino, o centro do filme.', spoiler: 'O Doutor Destino, que fingiu ser amigo para trair.' }, spoilerOnly: false, src: '/images/scenes/cena-02.svg', flame: 'torch' },
+  { id: 'cena-03', title: 'O capitão', caption: { safe: 'Cena oculta.', spoiler: 'O Ciclope tira os óculos e aniquila os robôs.' }, spoilerOnly: true, src: '/images/scenes/cena-03.svg', flame: 'vortex' },
+  { id: 'cena-04', title: 'O peso', caption: { safe: 'Cena oculta.', spoiler: 'Magneto e o peso de dois mundos destruídos.' }, spoilerOnly: true, src: '/images/scenes/cena-04.svg', flame: 'halo' },
+  { id: 'cena-05', title: 'Coreografia', caption: { safe: 'Cena oculta.', spoiler: 'Shang-Chi contra Gambit.' }, spoilerOnly: true, src: '/images/scenes/cena-05.svg', flame: 'ember' },
+  { id: 'cena-06', title: 'O trovão', caption: { safe: 'Cena oculta.', spoiler: 'Thor contra o Doutor Destino, a luta final.' }, spoilerOnly: true, src: '/images/scenes/cena-06.svg', flame: 'surge' },
+  { id: 'cena-07', title: 'A despedida', caption: { safe: 'Cena oculta.', spoiler: 'A despedida do Homem-Formiga e da filha.' }, spoilerOnly: true, src: '/images/scenes/cena-07.svg', flame: 'wisp' },
 ];
 
 export const verdict = {

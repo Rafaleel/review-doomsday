@@ -1,0 +1,103 @@
+/* Chrome: barra de progresso (timeline de edição) e cursor customizado. */
+
+/* ---------- Progresso ---------- */
+.progress {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; align-items: flex-end; gap: 1.25rem;
+  padding: 0 clamp(1rem, 3vw, 2.5rem) 0.9rem;
+  pointer-events: none;
+  font-family: var(--font-mono);
+}
+.progress__rail { position: relative; flex: 1; height: 1.9rem; }
+.progress__track {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--hair);
+}
+.progress__fill {
+  position: absolute; inset: 0; background: var(--color-doom);
+  transform-origin: 0 50%; transform: scaleX(0);
+}
+.progress__head { position: absolute; left: 0; bottom: 0; width: 0; height: 0; }
+.progress__head span {
+  position: absolute; left: -4px; bottom: 0; width: 8px; height: 14px;
+  background: var(--color-doom);
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
+}
+.progress__head::after {
+  content: ""; position: absolute; left: -0.5px; bottom: 0; width: 1px; height: 14px; background: var(--color-doom);
+}
+
+.progress__marks { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.progress__mark { position: absolute; bottom: 0; left: calc(var(--x, 0) * 100%); pointer-events: auto; }
+.progress__mark[hidden] { display: none; }
+.progress__mark a {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  transform: translateX(-50%); padding: 0.4rem 0.5rem 0; color: var(--color-brushed); text-decoration: none;
+  outline-offset: 2px;
+}
+.progress__tick { width: 1px; height: 8px; background: currentColor; opacity: 0.7; }
+.progress__label {
+  position: absolute; bottom: 14px; font-size: 0.625rem; letter-spacing: 0.14em; white-space: nowrap;
+  transition: color 0.3s var(--ease-cine);
+}
+.progress__mark a::after {
+  content: attr(data-title); position: absolute; bottom: 2.4rem; left: 50%; white-space: nowrap;
+  padding: 0.3rem 0.55rem; font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg); background: var(--color-graphite); border: 1px solid var(--hair);
+  opacity: 0; transform: translate(-50%, 4px); transition: opacity 0.25s var(--ease-cine), transform 0.25s var(--ease-cine);
+  pointer-events: none;
+}
+.progress__mark a:hover, .progress__mark a:focus-visible, .progress__mark[data-active] a { color: var(--fg); }
+.progress__mark[data-active] .progress__tick { background: var(--color-doom); opacity: 1; height: 11px; }
+.progress__mark a:hover::after, .progress__mark a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.progress__mark a:focus-visible { outline: 1px solid var(--color-doom); }
+
+.progress__tc {
+  flex: none; padding-bottom: 0.1rem; font-size: 0.6875rem; letter-spacing: 0.1em; color: var(--fg);
+  font-variant-numeric: tabular-nums; opacity: 0.85;
+}
+
+@media (max-width: 767px) {
+  /* Mobile: linha fina no topo, sem rótulos nem timecode. */
+  .progress { bottom: auto; top: 0; padding: 0; }
+  .progress__rail { height: 2px; }
+  .progress__track { height: 2px; bottom: 0; }
+  .progress__head, .progress__marks, .progress__tc { display: none; }
+}
+
+/* ---------- Cursor ---------- */
+.cursor, .cursor-dot {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0;
+  transition: opacity 0.3s var(--ease-cine);
+}
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--fg); }
+.cursor { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.cursor[data-on], .cursor-dot[data-on] { opacity: 1; }
+.cursor__disc {
+  position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(232 236 233 / 0.55);
+  transition: transform 0.45s var(--ease-cine), background-color 0.3s, border-color 0.3s;
+}
+.cursor__label {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  font: 500 0.5625rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: #06090a; opacity: 0; transition: opacity 0.25s;
+}
+.cursor[data-state="link"] .cursor__disc { transform: scale(1.35); border-color: var(--fg); }
+.cursor[data-state="flame"] { mix-blend-mode: difference; }
+.cursor[data-state="flame"] .cursor__disc { transform: scale(1.8); border-color: var(--color-doom); background-color: rgb(31 122 84 / 0.18); }
+.cursor[data-state="label"] .cursor__disc { transform: scale(2.1); background-color: rgb(232 236 233 / 0.94); border-color: transparent; }
+.cursor[data-state="label"] .cursor__label { opacity: 1; }
+
+/* Cursor nativo some só onde o customizado está ativo; campos de texto mantêm o nativo. */
+html.has-cursor a, html.has-cursor label, html.has-cursor summary, html.has-cursor [role="button"], html.has-cursor button, html.has-cursor [data-flame],
+html.has-cursor [data-magnetic], html.has-cursor [data-cursor] { cursor: none; }
+html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: auto; }
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor, .cursor-dot { display: none; }
+}
+
+/* O <dialog> modal vive no top layer e cobre o cursor customizado: com ele aberto, volta o cursor nativo. */
+html.has-cursor:has(dialog[open]) * { cursor: auto !important; }
+html.has-cursor:has(dialog[open]) button, html.has-cursor:has(dialog[open]) a { cursor: pointer !important; }
+html.has-cursor:has(dialog[open]) .cursor, html.has-cursor:has(dialog[open]) .cursor-dot { opacity: 0 !important; }

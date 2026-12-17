@@ -1,0 +1,40 @@
+/*
+  Z-index da atmosfera: névoa (fog) -1, vinheta 40, grain 50. UI do site (switch, modal, progresso, cursor) usa 100+.
+  Tudo com pointer-events: none.
+*/
+[data-atmosphere] { pointer-events: none; }
+
+/* Fallback sem JS/WebGL: névoa estática com --glow. Some quando o canvas está ativo. */
+[data-atmosphere]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(60% 50% at 12% 8%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 85% 90%, color-mix(in srgb, var(--glow) 9%, transparent), transparent 70%),
+    radial-gradient(90% 70% at 50% 45%, rgb(255 255 255 / 0.015), transparent 70%);
+}
+html.has-webgl [data-atmosphere]::before { display: none; }
+
+[data-fog] { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
+
+[data-vignette] {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 50%, transparent 40%, rgb(0 0 0 / 0.35) 75%, rgb(0 0 0 / 0.68) 100%);
+}
+
+[data-grain] {
+  position: fixed; inset: -50%; width: 200%; height: 200%; z-index: 50; pointer-events: none;
+  background-size: 256px 256px; mix-blend-mode: overlay; opacity: 0.09;
+  will-change: transform;
+  animation: grain-dance 0.6s steps(1) infinite;
+}
+@keyframes grain-dance {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(-6%, 4%); }
+  25% { transform: translate(5%, -7%); }
+  37% { transform: translate(-3%, -4%); }
+  50% { transform: translate(7%, 6%); }
+  62% { transform: translate(-8%, 1%); }
+  75% { transform: translate(2%, 8%); }
+  87% { transform: translate(-5%, -8%); }
+}
+@media (prefers-reduced-motion: reduce) { [data-grain] { animation: none !important; } }

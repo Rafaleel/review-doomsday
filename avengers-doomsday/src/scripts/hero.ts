@@ -1,2 +1,110 @@
-// STUB: será substituído pelo subagente dono deste módulo.
-export function initHero(): void {}
+// Hero: entrada coreografada + pin/scrub de abertura. Estados escondidos só via JS.
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+
+let mm: gsap.MatchMedia | null = null;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const tcOf = (ms: number) => {
+  const f = Math.floor((ms / 1000) * 24);
+  const s = Math.floor(f / 24);
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(f % 24)}`;
+};
+
+export function initHero(): void {
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (!hero) return;
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  mm?.revert();
+  mm = gsap.matchMedia();
+
+  const $ = <T extends HTMLElement>(s: string) => hero.querySelector<T>(s);
+  const stage = $('[data-hero-stage]');
+  const clip = $('[data-hero-clip]');
+  const img = $('[data-hero-img]');
+  const zoom = $('[data-hero-zoom]');
+  const vignette = $('[data-hero-vignette]');
+  const meta = $('[data-hero-meta]');
+  const tcEl = $('[data-hero-tc]');
+  const lineUp = $('[data-hero-line="up"]');
+  const lineDown = $('[data-hero-line="down"]');
+  const bars = gsap.utils.toArray<HTMLElement>('[data-hero-bar]', hero);
+  const items = gsap.utils.toArray<HTMLElement>('[data-hero-item]', hero);
+  const depthLayers = gsap.utils.toArray<HTMLElement>('[data-depth]', hero);
+
+  mm.add({ motion: '(prefers-reduced-motion: no-preference)', desktop: '(min-width: 768px)' }, (ctx) => {
+    const { motion, desktop } = ctx.conditions as { motion: boolean; desktop: boolean };
+    if (!motion) return; // reduced-motion: conteúdo final estático, sem relógio
+
+    /* --- estado inicial (só JS) --- */
+    const splits = gsap.utils
+      .toArray<HTMLElement>('[data-split-lines]', hero)
+      .map((el) => SplitText.create(el, { type: 'lines', mask: 'lines' }));
+    const lines = splits.flatMap((s) => s.lines as HTMLElement[]);
+    gsap.set(lines, { yPercent: 110 });
+    if (clip) gsap.set(clip, { clipPath: 'inset(50% 0% 50% 0%)' });
+    if (img) gsap.set(img, { scale: 1.25 });
+    gsap.set(bars, { scaleY: 1 });
+    gsap.set(items, { opacity: 0, y: 14 });
+
+    /* --- entrada --- */
+    const intro = gsap.timeline({ paused: true });
+    intro
+      .to(bars, { scaleY: 0.18, duration: 1.6, ease: 'expo.inOut' }, 0)
+      .to(clip ?? [], { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.out' }, 0.5)
+      .to(img ?? [], { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.5)
+      .to(lines, { yPercent: 0, duration: 1.4, stagger: 0.12, ease: 'expo.out' }, 1.0)
+      .to(items, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power4.out' }, 1.7);
+
+    // Espera as fontes (o layout do título depende delas), com teto para não travar a entrada.
+    let dead = false;
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+      if (dead) return;
+      ScrollTrigger.refresh();
+      intro.play();
+    });
+
+    /* --- scroll: pin + scrub (só desktop) --- */
+    if (desktop && stage) {
+      const scrub = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: hero, start: 'top top', end: '+=140%', pin: true, scrub: 1,
+          anticipatePin: 1, invalidateOnRefresh: true,
+        },
+      });
+      if (zoom) scrub.to(zoom, { scale: 1.35, duration: 1 }, 0);
+      if (lineUp) scrub.to(lineUp, { yPercent: -70, duration: 1 }, 0);
+      if (lineDown) scrub.to(lineDown, { yPercent: 70, duration: 1 }, 0);
+      if (vignette) scrub.to(vignette, { scale: 0.75, duration: 1 }, 0);
+      if (meta) scrub.to(meta, { opacity: 0, ease: 'power1.in', duration: 0.35 }, 0);
+      // Camadas de parallax: data-depth maior sobe mais devagar (menos deslocamento).
+      scrub.to(depthLayers, { y: (_i, el: HTMLElement) => -(1 - parseFloat(el.dataset.depth ?? '0')) * innerHeight * 0.25, duration: 1 }, 0);
+      // Corte final: o hero se fecha de baixo para cima.
+      scrub.to(stage, { clipPath: 'inset(0% 0% 100% 0%)', ease: 'power3.in', duration: 0.2 }, 0.8);
+    }
+
+    /* --- timecode correndo (só enquanto o hero está visível) --- */
+    let tick: (() => void) | null = null;
+    if (tcEl) {
+      const t0 = performance.now();
+      let last = '';
+      tick = () => {
+        const t = tcOf(performance.now() - t0);
+        if (t !== last) { last = t; tcEl.textContent = t; }
+      };
+      ScrollTrigger.create({
+        trigger: hero, start: 'top bottom', end: 'bottom top',
+        onToggle: (self) => { if (self.isActive) gsap.ticker.add(tick!); else gsap.ticker.remove(tick!); },
+      });
+    }
+
+    return () => {
+      dead = true;
+      if (tick) gsap.ticker.remove(tick);
+    };
+  });
+
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+}

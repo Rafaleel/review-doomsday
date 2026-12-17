@@ -1,0 +1,9 @@
+---
+// Faixa de transição entre atos: "wipe" diagonal por clip-path ou "flash" de corte seco.
+interface Props { kind: 'wipe' | 'flash' }
+const { kind } = Astro.props;
+---
+<div class={`act-cut act-cut--${kind}`} data-cut={kind} aria-hidden="true">
+  <span class="act-cut__panel"></span>
+  <span class="act-cut__flash"></span>
+</div>

@@ -1,7 +1,34 @@
 ---
+import '../styles/spoiler-card.css';
+import '../styles/flame.css';
 import type { Item } from '../data/review';
 import Dual from './Dual.astro';
 interface Props { item: Item; index: number }
-const { item } = Astro.props;
+const { item, index } = Astro.props;
+const tags = { praise: 'PONTO FORTE', flaw: 'PONTO FRACO', neutral: 'CONTEXTO' } as const;
+// index é 0-based (o cartão mostra index + 1).
+const num = String(index + 1).padStart(2, '0');
 ---
-<article data-item data-flame={item.flame} data-tone={item.tone}><h3>{item.label}</h3><p><Dual text={item.text} /></p></article>
+<article class="sc" data-item data-flame={item.flame} data-tone={item.tone} data-heavy={String(item.heavy)}>
+  <span class="sc-glow" aria-hidden="true"></span>
+  <span class="sc-ring" aria-hidden="true"><i></i></span>
+  <span class="sc-edge" aria-hidden="true"></span>
+  <span class="sc-rule" aria-hidden="true"></span>
+  <span class="sc-c sc-c1" aria-hidden="true"></span><span class="sc-c sc-c2" aria-hidden="true"></span>
+  <span class="sc-c sc-c3" aria-hidden="true"></span><span class="sc-c sc-c4" aria-hidden="true"></span>
+
+  <header class="sc-head">
+    <span class="sc-idx">{num}</span>
+    <span class="sc-tag">{tags[item.tone]}</span>
+  </header>
+  <h3 class="sc-title">{item.label}</h3>
+  <p class="sc-text"><Dual text={item.text} /></p>
+  {item.heavy && (
+    <button type="button" class="sc-censor" data-spoiler-trigger aria-label="Contém spoiler. Ativar para revelar">
+      <span class="sc-bar" style="width:100%"></span>
+      <span class="sc-bar" style="width:84%"></span>
+      <span class="sc-bar" style="width:58%"></span>
+      <span class="sc-stamp">CONTÉM SPOILER · ATIVE PARA REVELAR</span>
+    </button>
+  )}
+</article>

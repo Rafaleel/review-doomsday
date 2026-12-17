@@ -1,0 +1,9 @@
+---
+// Placa abstrata (imagem provisória, decorativa).
+import { asset } from '../../lib/url';
+interface Props { n: number; class?: string; skew?: boolean }
+const { n, class: cls = '', skew = false } = Astro.props;
+---
+<figure class={`plate ${cls}`} aria-hidden="true">
+  <img src={asset(`/images/acts/act-${n}.svg`)} alt="" width="1600" height="1000" loading="lazy" decoding="async" data-skew={skew ? '' : undefined} />
+</figure>

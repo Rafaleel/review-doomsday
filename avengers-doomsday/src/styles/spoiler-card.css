@@ -1,0 +1,39 @@
+/* Aparência estática dos cards de item. O estado de hover/fogo fica em flame.css. */
+.sc {
+  position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-width: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: clamp(18px, 4vw, 28px);
+  background: rgb(10 15 16 / 0.55);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1); backdrop-filter: blur(8px) saturate(1.1);
+  border: 1px solid var(--hair);
+  color: var(--color-bone);
+}
+.sc > * { position: relative; z-index: 1; }
+.sc > .sc-glow, .sc > .sc-ring, .sc > .sc-edge, .sc > .sc-rule, .sc > .sc-c { position: absolute; z-index: 0; pointer-events: none; }
+
+.sc-c { width: 9px; height: 9px; border: 0 solid rgb(232 236 233 / 0.4); transition: border-color 0.4s; }
+.sc-c1 { top: 5px; left: 5px; border-top-width: 1px; border-left-width: 1px; }
+.sc-c2 { top: 5px; right: 5px; border-top-width: 1px; border-right-width: 1px; }
+.sc-c3 { bottom: 5px; left: 5px; border-bottom-width: 1px; border-left-width: 1px; }
+.sc-c4 { bottom: 5px; right: 5px; border-bottom-width: 1px; border-right-width: 1px; }
+
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 10px/1 var(--font-mono); letter-spacing: 0.18em; }
+.sc-idx { color: var(--color-brushed); transition: color 0.4s; }
+.sc-tag { display: inline-flex; align-items: center; gap: 8px; color: var(--color-brushed); }
+.sc-tag::before { content: ""; width: 6px; height: 6px; background: var(--color-steel); }
+.sc[data-tone="praise"] .sc-tag { color: var(--color-bone); }
+.sc[data-tone="praise"] .sc-tag::before { background: var(--color-doom); }
+.sc[data-tone="neutral"] .sc-tag::before { background: var(--color-brushed); }
+
+.sc-title { margin: 0; font-family: var(--font-display); font-weight: 750; font-stretch: 72%; font-size: clamp(1.3rem, 1rem + 1.3vw, 1.85rem); line-height: 1.02; letter-spacing: 0.01em; text-transform: uppercase; overflow-wrap: anywhere; }
+.sc-text { margin: 0; font: 400 0.95rem/1.62 var(--font-display); color: rgb(232 236 233 / 0.78); }
+
+/* Tarja de censura (documento classificado). Some quando os spoilers estão ligados. */
+.sc-censor { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; position: relative; }
+.sc-censor:focus-visible { outline: 2px solid var(--color-doom-glow); outline-offset: 4px; }
+.sc-bar { display: block; height: 11px; max-width: 100%; background: #010202 repeating-linear-gradient(135deg, rgb(232 236 233 / 0.07) 0 2px, transparent 2px 6px); box-shadow: 0 0 0 1px rgb(232 236 233 / 0.06); transition: transform 0.5s var(--ease-cine); }
+.sc-censor:hover .sc-bar:nth-child(1), .sc-censor:focus-visible .sc-bar:nth-child(1) { transform: translateX(6px); }
+.sc-censor:hover .sc-bar:nth-child(3), .sc-censor:focus-visible .sc-bar:nth-child(3) { transform: translateX(-4px); }
+.sc-stamp { margin-top: 4px; font: 500 10px/1.4 var(--font-mono); letter-spacing: 0.16em; color: var(--color-brushed); transition: color 0.3s; }
+.sc-censor:hover .sc-stamp, .sc-censor:focus-visible .sc-stamp { color: var(--color-bone); }
+html[data-spoilers="on"] .sc-censor { display: none; }
