@@ -1,0 +1,132 @@
+---
+// Cenários arquitetônicos e técnicos 35mm em SVG hairline leve (zero filtros/blur).
+interface Props {
+  act: 1 | 2 | 3 | 4 | 5;
+}
+
+const { act } = Astro.props;
+
+const a3Cols = Array.from({ length: 13 }, (_, i) => i * 100);
+const a3Rows = [220, 460, 700, 920];
+const a3Crosses = [200, 400, 600, 800, 1000];
+const a4Cols = Array.from({ length: 11 }, (_, i) => i * 100);
+const a1Ticks = Array.from({ length: 65 }, (_, i) => i * 12);
+---
+
+<div class={`act-backdrop act-backdrop--${act}`} aria-hidden="true">
+  {act === 1 && (
+    <div class="bd-a1-frame">
+      <div class="bd-a1-ruler">
+        <svg class="bd-a1-ticks" viewBox="0 0 36 780" preserveAspectRatio="none">
+          <line x1="12" y1="0" x2="12" y2="780" vector-effect="non-scaling-stroke" />
+          {a1Ticks.map((y, idx) => (
+            <line
+              x1={idx % 6 === 0 ? '2' : '12'}
+              y1={y}
+              x2={idx % 6 === 0 ? '24' : '18'}
+              y2={y}
+              class={idx % 12 === 0 ? 'bd-doom' : undefined}
+              vector-effect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+        <span class="bd-tag bd-a1-tag">00:04 // LINHA TEMPORAL · INCURSÃO</span>
+      </div>
+
+      <div class="bd-a1-orbital" data-depth="0.16">
+        <svg viewBox="0 0 600 600" fill="none">
+          <circle cx="360" cy="300" r="236" vector-effect="non-scaling-stroke" />
+          <circle cx="360" cy="300" r="168" vector-effect="non-scaling-stroke" />
+          <circle cx="360" cy="300" r="92" vector-effect="non-scaling-stroke" />
+          <path
+            d="M 360 94 A 206 206 0 1 1 178 398"
+            class="bd-doom-stroke"
+            stroke-dasharray="5 7"
+            vector-effect="non-scaling-stroke"
+          />
+          <line x1="48" y1="300" x2="592" y2="300" vector-effect="non-scaling-stroke" />
+          <line x1="360" y1="18" x2="360" y2="582" vector-effect="non-scaling-stroke" />
+          <line x1="190" y1="130" x2="212" y2="152" vector-effect="non-scaling-stroke" />
+          <line x1="508" y1="448" x2="530" y2="470" vector-effect="non-scaling-stroke" />
+          <line x1="530" y1="130" x2="508" y2="152" vector-effect="non-scaling-stroke" />
+          <line x1="212" y1="448" x2="190" y2="470" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+    </div>
+  )}
+
+  {act === 2 && (
+    <>
+      <div class="bd-a2-arch" data-depth="0.14">
+        <svg viewBox="0 0 640 920" preserveAspectRatio="xMinYMid meet" fill="none">
+          <path d="M 60 900 L 60 340 Q 60 150 320 40 Q 580 150 580 340 L 580 900" vector-effect="non-scaling-stroke" />
+          <path d="M 130 900 L 130 355 Q 130 200 320 110 Q 510 200 510 355 L 510 900" vector-effect="non-scaling-stroke" />
+          <path d="M 210 900 L 210 375 Q 210 260 320 190 Q 430 260 430 375 L 430 900" vector-effect="non-scaling-stroke" />
+          <line x1="60" y1="360" x2="580" y2="360" vector-effect="non-scaling-stroke" />
+          <circle cx="320" cy="245" r="52" vector-effect="non-scaling-stroke" />
+          <circle cx="320" cy="245" r="22" class="bd-doom-stroke" vector-effect="non-scaling-stroke" />
+          <line x1="320" y1="24" x2="320" y2="900" class="bd-doom-stroke" vector-effect="non-scaling-stroke" />
+          <path d="M 320 26 L 330 40 L 320 54 L 310 40 Z" class="bd-doom-stroke" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <span class="bd-tag bd-a2-tag">DOSSIÊ 02 // AMEAÇA · LATVÉRIA</span>
+    </>
+  )}
+
+  {act === 3 && (
+    <div class="bd-a3-sheet">
+      <svg class="bd-a3-grid" viewBox="0 0 1200 1000" preserveAspectRatio="none" fill="none">
+        {a3Cols.map((x) => (
+          <line x1={x} y1="0" x2={x} y2="1000" vector-effect="non-scaling-stroke" />
+        ))}
+        {a3Rows.map((y) => (
+          <line x1="0" y1={y} x2="1200" y2={y} vector-effect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <div class="bd-a3-crosses">
+        {a3Rows.slice(0, 3).map((y) =>
+          a3Crosses.map((x) => (
+            <span
+              class="bd-cross"
+              style={`left:${(x / 1200) * 100}%;top:${(y / 1000) * 100}%`}
+            />
+          )),
+        )}
+      </div>
+      <span class="bd-a3-em-rule" />
+    </div>
+  )}
+
+  {act === 4 && (
+    <div class="bd-a4-frame">
+      <svg class="bd-a4-grid" viewBox="0 0 1000 800" preserveAspectRatio="none" fill="none">
+        {a4Cols.map((x, i) => (
+          <line
+            x1={x}
+            y1="0"
+            x2={x}
+            y2="800"
+            class={i === 3 ? 'bd-doom-stroke' : undefined}
+            vector-effect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      <span class="bd-tag bd-a4-tag">TIMELINE // 24 FPS · 2.39:1</span>
+    </div>
+  )}
+
+  {act === 5 && (
+    <div class="bd-a5-geo">
+      <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMin slice" fill="none">
+        <path d="M 80 180 L 600 340 L 1120 180" vector-effect="non-scaling-stroke" />
+        <path d="M 140 740 L 600 580 L 1060 740" vector-effect="non-scaling-stroke" />
+        <line x1="80" y1="148" x2="80" y2="212" vector-effect="non-scaling-stroke" />
+        <line x1="1120" y1="148" x2="1120" y2="212" vector-effect="non-scaling-stroke" />
+        <path d="M 480 280 A 134 134 0 0 1 720 280" vector-effect="non-scaling-stroke" />
+        <path d="M 520 385 A 92 92 0 0 0 680 385" vector-effect="non-scaling-stroke" />
+        <circle cx="600" cy="340" r="14" class="bd-doom-stroke" vector-effect="non-scaling-stroke" />
+        <line x1="600" y1="160" x2="600" y2="580" vector-effect="non-scaling-stroke" />
+      </svg>
+    </div>
+  )}
+</div>

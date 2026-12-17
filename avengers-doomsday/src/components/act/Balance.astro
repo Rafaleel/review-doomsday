@@ -2,21 +2,35 @@
 // ACT 05: balanço. Duas colunas FORTES x FRACOS separadas por um eixo central.
 import { balance } from '../../data/review';
 import ItemCard from '../ItemCard.astro';
+import ActBackdrop from './ActBackdrop.astro';
 import ActMarker from './ActMarker.astro';
 import Plate from './Plate.astro';
 
 const total = (n: number) => String(n).padStart(2, '0');
+const sLen = balance.strengths.length;
+const wLen = balance.weaknesses.length;
+const sPct = Math.round((sLen / (sLen + wLen)) * 100);
 const cols = [
   { key: 'l', id: 'b-fortes', label: 'Fortes', items: balance.strengths },
   { key: 'r', id: 'b-fracos', label: 'Fracos', items: balance.weaknesses },
 ];
 ---
 <section id={balance.id} data-section={balance.id} data-bg={balance.bg} data-glow={balance.glow} class="act act--5" aria-labelledby="act-5-title">
+  <ActBackdrop act={5} />
   <div class="act__in">
     <ActMarker code={balance.code} kicker={balance.kicker} timecode={balance.timecode} />
     <div class="a5-top">
+      <span class="a5-numeral" aria-hidden="true" data-depth="0.22">05</span>
       <h2 id="act-5-title" class="a5-title" data-split-lines>{balance.title}</h2>
       <Plate n={5} class="a5-plate" />
+    </div>
+    <div class="a5-ratio" aria-hidden="true">
+      <span class="a5-ratio__tag a5-ratio__tag--l">{total(sLen)} FORTES</span>
+      <span class="a5-ratio__bar">
+        <i class="a5-ratio__s" style={`width:${sPct}%`}></i>
+        <i class="a5-ratio__w" style={`width:${100 - sPct}%`}></i>
+      </span>
+      <span class="a5-ratio__tag a5-ratio__tag--r">{total(wLen)} FRACOS</span>
     </div>
     <div class="a5-grid">
       <span class="a5-axis" aria-hidden="true"></span>
@@ -27,7 +41,7 @@ const cols = [
             <p class="a5-count" aria-hidden="true"><b data-count>{total(c.items.length)}</b> / {total(c.items.length)}</p>
           </div>
           {c.items.map((it, i) => (
-            <div class="act-item a5-item" data-side={c.key}><ItemCard item={it} index={i} /></div>
+            <div class="act-item a5-item" data-side={c.key}><ItemCard item={it} index={i} actIndex={5} /></div>
           ))}
         </div>
       ))}

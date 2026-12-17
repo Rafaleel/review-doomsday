@@ -3,6 +3,7 @@ import '../styles/acts.css';
 import { acts } from '../data/review';
 import ItemCard from './ItemCard.astro';
 import Dual from './Dual.astro';
+import ActBackdrop from './act/ActBackdrop.astro';
 import ActMarker from './act/ActMarker.astro';
 import Plate from './act/Plate.astro';
 import Cut from './act/Cut.astro';
@@ -21,11 +22,11 @@ const tcAdd = (tc: string, add: number) => {
   return [Math.floor(t / 60), t % 60, ss, ff].map((n) => String(n).padStart(2, '0')).join(':');
 };
 
-// Posições da grade deslocada do ato 3 (colunas e deslocamento vertical por card).
+// Posições da grade deslocada do ato 3 (colunas, linha e deslocamento vertical por card).
 const a3Pos = [
-  { col: '1 / 7', mt: '0rem' }, { col: '8 / 13', mt: '9rem' },
-  { col: '3 / 9', mt: '-2rem' }, { col: '9 / 13', mt: '6rem' },
-  { col: '1 / 6', mt: '1rem' }, { col: '6 / 12', mt: '11rem' },
+  { col: '1 / 7', row: 1, mt: '0rem' }, { col: '8 / 13', row: 1, mt: '9rem' },
+  { col: '3 / 9', row: 2, mt: '-2rem' }, { col: '9 / 13', row: 2, mt: '6rem' },
+  { col: '1 / 6', row: 3, mt: '1rem' }, { col: '6 / 12', row: 3, mt: '11rem' },
 ];
 // Trilhas da edit list do ato 4: início e largura (%) do "clipe".
 const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
@@ -40,14 +41,17 @@ const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
       <p class="a1-lead" data-lead><Dual text={a1.lead} /></p>
       <div class="a1-plate" data-a1-plate><Plate n={1} /></div>
     </div>
-    <div class="act__in a1-list">
-      {a1.items.map((it, i) => (
-        <div class="a1-row">
-          <span class="a1-rule" aria-hidden="true"></span>
-          <span class="a1-idx" aria-hidden="true">{num(i + 1)}</span>
-          <div class="act-item"><ItemCard item={it} index={i} /></div>
-        </div>
-      ))}
+    <div class="a1-list-wrap">
+      <ActBackdrop act={1} />
+      <div class="act__in a1-list">
+        {a1.items.map((it, i) => (
+          <div class="a1-row">
+            <span class="a1-rule" aria-hidden="true"></span>
+            <span class="a1-idx" aria-hidden="true">{num(i + 1)}</span>
+            <div class="act-item"><ItemCard item={it} index={i} actIndex={1} /></div>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -55,6 +59,7 @@ const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
 
   <!-- ACT 02: assimétrico, título sticky -->
   <section id={a2.id} data-section={a2.id} data-bg={a2.bg} data-glow={a2.glow} class="act act--2" aria-labelledby="act-2-title">
+    <ActBackdrop act={2} />
     <div class="act__in">
       <ActMarker code={a2.code} kicker={a2.kicker} timecode={a2.timecode} />
       <div class="a2-grid">
@@ -66,7 +71,7 @@ const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
         <div class="a2-main">
           <div class="a2-plate" data-depth="0.2" data-a2-plate><Plate n={2} skew /></div>
           {a2.items.map((it, i) => (
-            <div class="act-item a2-item"><ItemCard item={it} index={i} /></div>
+            <div class="act-item a2-item"><ItemCard item={it} index={i} actIndex={2} /></div>
           ))}
         </div>
       </div>
@@ -77,19 +82,36 @@ const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
 
   <!-- ACT 03: grade deslocada -->
   <section id={a3.id} data-section={a3.id} data-bg={a3.bg} data-glow={a3.glow} class="act act--3" aria-labelledby="act-3-title">
+    <ActBackdrop act={3} />
     <div class="act__in">
       <ActMarker code={a3.code} kicker={a3.kicker} timecode={a3.timecode} />
       <div class="a3-head">
+        <span class="a3-numeral" aria-hidden="true" data-depth="0.28">03</span>
         <h2 id="act-3-title" class="a3-title" data-split-lines>{a3.title}</h2>
+        <div class="a3-plate" data-depth="0.14" data-a3-plate>
+          <Plate n={3} skew />
+          <span class="a3-plate-cap" aria-hidden="true">REF 03 // THOR · DESTAQUE DO ELENCO</span>
+        </div>
         <p class="a3-lead"><Dual text={a3.lead} /></p>
       </div>
       <div class="a3-grid">
-        {a3.items.map((it, i) => (
-          <div class="a3-cell" style={`--col:${a3Pos[i % a3Pos.length].col};--mt:${a3Pos[i % a3Pos.length].mt}`}>
-            <span class="a3-n" aria-hidden="true">N° {num(i + 1)}</span>
-            <div class="act-item a3-item"><ItemCard item={it} index={i} /></div>
-          </div>
-        ))}
+        <div class="a3-note a3-note--1" aria-hidden="true">
+          <span class="a3-note__kicker">ENSEMBLE // {num(a3.items.length)} PERSONAGENS E MOMENTOS</span>
+          <span class="a3-note__sub">35MM CONTACT SHEET · ANAMORPHIC</span>
+        </div>
+        <div class="a3-note a3-note--2" aria-hidden="true">
+          <span class="a3-note__kicker">REGISTRO // ATUAÇÕES &amp; CENAS-CHAVE</span>
+          <span class="a3-note__marks"><i></i><i></i><i></i><i></i></span>
+        </div>
+        {a3.items.map((it, i) => {
+          const p = a3Pos[i % a3Pos.length];
+          return (
+            <div class="a3-cell" style={`--col:${p.col};--row:${p.row};--mt:${p.mt}`}>
+              <span class="a3-n" aria-hidden="true">N° {num(i + 1)}</span>
+              <div class="act-item a3-item"><ItemCard item={it} index={i} actIndex={3} /></div>
+            </div>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -108,6 +130,11 @@ const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
       <p class="a4-cap" aria-hidden="true">2.39:1 // TC {tcAdd(a4.timecode, 0)}</p>
     </div>
     <div class="act__in a4-list">
+      <ActBackdrop act={4} />
+      <div class="a4-headbar" aria-hidden="true">
+        <span>EDIT LIST // 24 FPS · 2.39:1 ANAMORPHIC</span>
+        <span>{num(a4.items.length)} CLIPES</span>
+      </div>
       <div class="a4-ruler" aria-hidden="true"></div>
       {a4.items.map((it, i) => (
         <div class="a4-row">
@@ -116,7 +143,7 @@ const a4Clip = [[4, 38], [20, 52], [8, 24], [46, 40], [14, 62], [34, 30]];
             <span class="a4-track"><i style={`--s:${a4Clip[i % a4Clip.length][0]}%;--w:${a4Clip[i % a4Clip.length][1]}%`}></i></span>
             <span class="a4-ch">V{(i % 2) + 1} / A{(i % 3) + 1}</span>
           </div>
-          <div class="act-item"><ItemCard item={it} index={i} /></div>
+          <div class="act-item"><ItemCard item={it} index={i} actIndex={4} /></div>
         </div>
       ))}
     </div>
