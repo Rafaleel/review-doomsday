@@ -34,9 +34,9 @@ export const meta = {
   title: 'Avengers: Doomsday',
   titlePt: 'Vingadores: Doomsday',
   release: '18.12.2026',
-  score: 8.5,
+  score: 8,
   scale: 10,
-  author: 'AUTOR PENDENTE', // TODO: assinatura do autor
+  author: 'Rafaleel',
   tagline: { safe: 'Um filme bom que pedia mais tempo.', spoiler: 'Um filme bom que pedia mais tempo.' } as Dual, // [proposta]
 };
 

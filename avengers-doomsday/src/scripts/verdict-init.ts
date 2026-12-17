@@ -31,11 +31,12 @@ export function initVerdict(): void {
       if (num) {
         const final = parseFloat((num.dataset.final ?? '0').replace(',', '.'));
         const proxy = { v: 0 };
-        num.textContent = '0,0';
+        const decimals = (num.dataset.final ?? '').includes(',') ? 1 : 0;
+        num.textContent = decimals ? '0,0' : '0';
         gsap.to(proxy, {
           v: final, duration: 2, ease: 'power4.out',
           scrollTrigger: { trigger: root.querySelector('[data-verdict-score]'), start: 'top 70%', once: true },
-          onUpdate: () => { num.textContent = proxy.v.toFixed(1).replace('.', ','); },
+          onUpdate: () => { num.textContent = proxy.v.toFixed(decimals).replace('.', ','); },
           onComplete: () => { num.textContent = num.dataset.final ?? ''; },
         });
       }

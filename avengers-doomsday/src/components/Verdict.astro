@@ -3,7 +3,7 @@ import '../styles/verdict.css';
 import { verdict, meta } from '../data/review';
 import Dual from './Dual.astro';
 
-const fmt = (n: number) => n.toFixed(1).replace('.', ',');
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
 const score = fmt(meta.score);
 ---
 <section id="verdict" class="verdict" data-section="verdict" data-bg="#090d0c" data-glow="#1f7a54" aria-labelledby="verdict-title">
